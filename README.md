@@ -16,8 +16,9 @@ by Benjamin Stanley Frohman (Independent Researcher, Texas, United States).
 * **(A) Onsager endpoint in Hölder space.** Does a dissipative (energy non-conserving) weak
   solution of the incompressible Euler equations on the torus `𝕋³` exist in `C^{1/3}` exactly?
   Known: such solutions exist in `C^{1/3−ε}` for every `ε > 0` (Isett 2018; Buckmaster–De
-  Lellis–Székelyhidi–Vicol 2019), and an `L³`-based Besov endpoint is known (Giri–Kwon–Novack).
-  The Hölder `C^{1/3}` case is open.
+  Lellis–Székelyhidi–Vicol 2019). Giri–Kwon–Novack (Ann. of Math. 204 (2026) 265–421) is not
+  an endpoint result: it constructs dissipative solutions for every `β < 1/3` in
+  `C⁰_t(B^β_{3,∞} ∩ L^{1/(1−3β)})`. The Hölder `C^{1/3}` case, i.e. the endpoint, is open.
 * **(B) SQG Casimirs at the critical threshold.** Is `∫ F(θ)` conserved by weak solutions of the
   surface quasi-geostrophic equation at the critical `1/3`-type regularity? Nonunique and
   nonconservative weak SQG solutions are known.
