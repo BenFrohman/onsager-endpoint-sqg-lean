@@ -1,0 +1,20 @@
+onsager-endpoint-sqg-lean
+Copyright (c) 2026 Benjamin Stanley Frohman
+
+Licensed under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License.
+You may obtain a copy of the License at
+
+    http://www.apache.org/licenses/LICENSE-2.0
+
+Author: Benjamin Stanley Frohman (ORCID: https://orcid.org/0009-0006-7068-3718)
+Affiliation: Independent Researcher, Texas, United States
+Repository: https://github.com/BenFrohman/onsager-endpoint-sqg-lean
+
+Scope: a Lean 4 formalization scaffold. The Onsager endpoint problem in C^{1/3} and the
+critical SQG Casimir conservation problem are stated as Props and remain OPEN; this work does
+not prove or disprove them.
+
+Prepared with AI assistance from Grok. Benjamin Stanley Frohman is the sole author.
+
+If you use this work, please cite it (see CITATION.cff) together with the exact commit.
