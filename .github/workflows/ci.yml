@@ -1,0 +1,137 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install elan
+        run: |
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o elan-init.sh
+          sh elan-init.sh -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      - name: Install the pinned toolchain
+        run: |
+          elan toolchain install "$(cat lean-toolchain)"
+          lean --version
+          lake --version
+
+      - name: Bundle directory (lake-manifest.json and its SHA-256)
+        run: |
+          mkdir -p ci-bundle
+          sha256sum lake-manifest.json | tee ci-bundle/lake-manifest.sha256
+          cp lake-manifest.json lean-toolchain ci-bundle/
+          python3 -c "import json;m=json.load(open('lake-manifest.json'));[print(p['name'],p['rev']) for p in m['packages']]" | tee ci-bundle/dependency-revs.txt
+
+      - name: Fetch the Mathlib build cache
+        run: |
+          set -o pipefail
+          lake exe cache get 2>&1 | tail -5 | tee ci-bundle/cache-get.log
+
+      - name: Build (lake build; warnings or errors fail the job)
+        run: |
+          set -o pipefail
+          lake build 2>&1 | tee ci-bundle/lake-build.log
+          if grep -E "^(warning|error)" ci-bundle/lake-build.log; then echo "build log has warnings or errors"; exit 1; fi
+
+      - name: Scan for sorry, admit, native_decide, axiom declarations, headers
+        run: |
+          set -o pipefail
+          bash scripts/check-banned.sh 2>&1 | tee ci-bundle/banned-keywords.log
+
+      - name: Verify axioms (VerifyAxioms.lean)
+        run: |
+          set -o pipefail
+          lake env lean VerifyAxioms.lean 2>&1 | tee ci-bundle/verify-axioms.log
+          if grep -q "\[FAIL\]" ci-bundle/verify-axioms.log; then echo "VerifyAxioms reported a failure"; exit 1; fi
+          grep -q "\[PASS\] all targets: standard axioms only" ci-bundle/verify-axioms.log
+
+      - name: "#print axioms on every theorem (PrintAxioms.lean) + cross-check + axiom table"
+        run: |
+          set -o pipefail
+          lake env lean PrintAxioms.lean 2>&1 | tee ci-bundle/print-axioms.log
+          python3 scripts/axiom_table.py ci-bundle/verify-axioms.log ci-bundle/print-axioms.log ci-bundle/axiom-table.md 2>&1 | tee ci-bundle/axiom-cross-check.log
+          grep -q "^\[PASS\] #print axioms cross-check" ci-bundle/axiom-cross-check.log
+
+      - name: Kernel replay (lean4checker tag matching the pinned toolchain)
+        run: |
+          set -o pipefail
+          {
+            echo "lean --version: $(lean --version)"
+            echo "lean-toolchain: $(cat lean-toolchain)"
+            TOOLBIN="$(dirname "$(elan which lean)")"
+            if [ -x "$TOOLBIN/leanchecker" ]; then
+              CHECKER="$TOOLBIN/leanchecker"
+              echo "using the leanchecker binary shipped with the pinned toolchain: $CHECKER"
+            else
+              tag="v$(sed -E 's/^leanprover\/lean4:v?//' lean-toolchain)"
+              echo "the pinned toolchain ships no leanchecker binary; using lean4checker tag $tag"
+              git ls-remote --tags https://github.com/leanprover/lean4checker "refs/tags/$tag"
+              git clone --depth 1 --branch "$tag" https://github.com/leanprover/lean4checker /tmp/lean4checker
+              (cd /tmp/lean4checker && echo "lean4checker commit: $(git rev-parse HEAD)" && lake build lean4checker)
+              CHECKER=/tmp/lean4checker/.lake/build/bin/lean4checker
+            fi
+            mods="OnsagerSQG.Torus OnsagerSQG.Holder OnsagerSQG.Functionals OnsagerSQG.Stress OnsagerSQG.Euler OnsagerSQG.SQG OnsagerSQG.OpenProblems OnsagerSQG"
+            n=0
+            for m in $mods; do
+              lake env "$CHECKER" "$m"
+              echo "[OK] kernel replayed $m"
+              n=$((n+1))
+            done
+            echo "[PASS] kernel replay: $n modules"
+          } 2>&1 | tee ci-bundle/kernel-replay.log
+
+      - name: Kernel certificate (generated from this CI run)
+        if: always()
+        run: |
+          {
+            echo "KERNEL CERTIFICATE (GitHub Actions run ${GITHUB_RUN_ID}, attempt ${GITHUB_RUN_ATTEMPT})"
+            echo "Repository:     ${GITHUB_REPOSITORY}"
+            echo "Commit:         ${GITHUB_SHA}"
+            echo "Ref:            ${GITHUB_REF}"
+            echo "Event:          ${GITHUB_EVENT_NAME}"
+            echo "lean-toolchain: $(cat lean-toolchain)"
+            echo "lean --version: $(lean --version)"
+            echo "Generated (UTC): $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+            echo "Scope: definitions + open problems (A), (B) stated as Props (NOT proved);"
+            echo "       only the theorems listed in axiom-table.md are proved."
+            for f in lake-manifest.sha256 dependency-revs.txt lake-build.log banned-keywords.log verify-axioms.log print-axioms.log axiom-cross-check.log kernel-replay.log; do
+              echo ""; echo "=== $f ==="; cat "ci-bundle/$f" 2>/dev/null || echo "(missing)"
+            done
+            echo ""; echo "=== job status: ${{ job.status }} ==="
+          } > ci-bundle/kernel-certificate.txt
+          cat ci-bundle/kernel-certificate.txt
+
+      - name: Upload verification bundle
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lean-verification-bundle-${{ github.sha }}
+          path: ci-bundle/
+          retention-days: 90
+          if-no-files-found: error
+
+      - name: Summary
+        if: always()
+        run: |
+          {
+            echo "## Verification certificate"
+            echo "- Commit: \`${GITHUB_SHA}\`"
+            echo "- Toolchain: \`$(cat lean-toolchain)\`"
+            echo "- Job status: \`${{ job.status }}\`"
+            echo ""
+            cat ci-bundle/axiom-table.md 2>/dev/null || echo "(axiom table missing)"
+          } >> "$GITHUB_STEP_SUMMARY"
