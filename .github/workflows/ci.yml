@@ -72,8 +72,9 @@ jobs:
           {
             echo "lean --version: $(lean --version)"
             echo "lean-toolchain: $(cat lean-toolchain)"
-            if lake env which leanchecker >/dev/null 2>&1; then
-              CHECKER="$(lake env which leanchecker)"
+            TOOLBIN="$(dirname "$(elan which lean)")"
+            if [ -x "$TOOLBIN/leanchecker" ]; then
+              CHECKER="$TOOLBIN/leanchecker"
               echo "using the leanchecker binary shipped with the pinned toolchain: $CHECKER"
             else
               tag="v$(sed -E 's/^leanprover\/lean4:v?//' lean-toolchain)"
