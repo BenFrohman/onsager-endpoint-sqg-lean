@@ -7,6 +7,8 @@
 [![sorry](https://img.shields.io/badge/sorry-0-brightgreen)](scripts/check-banned.sh)
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 [![ORCID](https://img.shields.io/badge/ORCID-0009--0006--7068--3718-a6ce39)](https://orcid.org/0009-0006-7068-3718)
+[![DOI (reserved)](https://img.shields.io/badge/DOI%20(reserved)-10.5281%2Fzenodo.25222649-blue.svg)](https://doi.org/10.5281/zenodo.25222649)
+[![Paper: CC BY 4.0](https://img.shields.io/badge/paper-CC%20BY%204.0-lightgrey.svg)](https://creativecommons.org/licenses/by/4.0/)
 
 A Lean 4 formalization **scaffold** for two **OPEN** problems in incompressible fluid dynamics,
 by Benjamin Stanley Frohman (Independent Researcher, Texas, United States).
@@ -139,8 +141,9 @@ are open.
   convergence of mollified energies and Casimirs, and the geometric lemma are **not proved**;
   they enter only as named `Prop` hypotheses. Besov spaces and convex-integration constructions
   are not formalized.
-* There is no paper yet, hence no Truth Gate lock (`Semantics.lean`); one would be added together
-  with a preprint, whose wording must say that (A) and (B) remain open.
+* A preprint now accompanies this repository (see [Preprint and Zenodo DOI](#preprint-and-zenodo-doi));
+  its reserved DOI record is forthcoming. There is not yet a Truth Gate lock (`Semantics.lean`).
+  The preprint's wording says that (A) and (B) remain open.
 
 ## Verification
 
@@ -157,6 +160,19 @@ Rebuild locally:
 ```
 lake exe cache get && lake build && lake env lean VerifyAxioms.lean && lake env lean PrintAxioms.lean
 ```
+
+## Preprint and Zenodo DOI
+
+Preprint: Benjamin Stanley Frohman, *The Onsager Endpoint and Critical SQG Casimir Conservation: A Kernel-Certified Lean 4 Framework with Both Problems Stated Open*,
+Zenodo DOI [10.5281/zenodo.25222649](https://doi.org/10.5281/zenodo.25222649). **The DOI is reserved and the record is forthcoming; it is not yet
+published.**
+
+The preprint describes the verified build at commit `46d3b40`
+(`46d3b403d1384863186bf746a418ce31a5c3b8f5`), certified by CI run [49410556787](https://github.com/BenFrohman/onsager-endpoint-sqg-lean/actions/runs/49410556787)
+(artifact `16816623739`), with 48 kernel-checked theorems, standard axioms only and 0 sorry.
+Later commits that change only documentation do not change that verified build.
+
+Paper license: CC BY 4.0. Code license: Apache-2.0 (`LICENSE`, `NOTICE`).
 
 ## Authorship, license, citation
 
