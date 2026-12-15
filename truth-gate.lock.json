@@ -4,12 +4,12 @@
   "toolchain": "leanprover/lean4:v4.22.0",
   "semantics": "TruthGate/Semantics.lean",
   "truthNamespace": "OnsagerSQGTruthGate",
-  "generatedAtCommit": "dd8133e79eb01310e1293938da5dc1c31783dd0a",
+  "generatedAtCommit": "a0a2a513888aa3a59d5cdeb682214f820b148a09",
   "approval": {
     "status": "APPROVED UNDER STANDING RULE OF 2026-12-15",
     "approver": "Benjamin Stanley Frohman (ORCID 0009-0006-7068-3718)",
     "rule": "Standing rule of 2026-12-15 (4:44 PM CT): no paper waits on a separate own-words approval; a paper_claim is recorded as approved once the paper is verified to match the repo's proven Lean statements.",
-    "verifiedAgainst": "dd8133e",
+    "verifiedAgainst": "a0a2a51",
     "note": "The kernel certifies only that the Lean development inhabits the locked, independently transcribed statements."
   },
   "standard_axioms": [
@@ -19,7 +19,7 @@
   ],
   "paper": {
     "path": "paper/onsager-endpoint-sqg-preprint.tex",
-    "sha256": "25bfce9306fd373e4ff48ab476f1b7559f5b0e5686eca7f7a37cfc7cad6b78f6"
+    "sha256": "194f81e27e57314f0aa06a1b44abcfdfa56d2db4a2001222066ea203b43fd297"
   },
   "scope": "Ten statements: conditional (Constantin-E-Titi type) and consistency theorems with the open problems (A) and (B) never asserted, plus two unconditional statements. Helper lemmas are certified by CI but not locked.",
   "open": {
@@ -58,7 +58,7 @@
     "intended_correspondence",
     "_locked"
   ],
-  "transcriptionRegionSha256": "df42d02e5bd3465f9542708dd11764ad61d2e3cee5074fc80d22d24d53d33da6",
+  "transcriptionRegionSha256": "398e18846c73b6dbf65b99c11ce974cc01c06f971166330c1e43dee6601786b3",
   "entries": [
     {
       "id": "euler_mono",
