@@ -142,7 +142,10 @@ are open.
   they enter only as named `Prop` hypotheses. Besov spaces and convex-integration constructions
   are not formalized.
 * A preprint now accompanies this repository (see [Preprint and Zenodo DOI](#preprint-and-zenodo-doi));
-  its reserved DOI record is forthcoming. There is not yet a Truth Gate lock (`Semantics.lean`).
+  its reserved DOI record is forthcoming. A per-theorem Truth Gate lock exists: 11 entries, each an
+  independent transcription of a paper statement with a proved correspondence, in
+  `TruthGate/Semantics.lean` and `truth-gate.lock.json`, checked in CI by
+  `.github/workflows/truth-gate.yml` (see [Truth Gate](#truth-gate)).
   The preprint's wording says that (A) and (B) remain open.
 
 ## Verification
@@ -170,7 +173,9 @@ published.**
 The preprint describes the verified build at commit `46d3b40`
 (`46d3b403d1384863186bf746a418ce31a5c3b8f5`), certified by CI run [49410556787](https://github.com/BenFrohman/onsager-endpoint-sqg-lean/actions/runs/49410556787)
 (artifact `16816623739`), with 48 kernel-checked theorems, standard axioms only and 0 sorry.
-Later commits that change only documentation do not change that verified build.
+Later commits added only documentation, the preprint source, the Truth Gate lock and CI
+workflows; the Lean sources of the verified build (`OnsagerSQG/`, `OnsagerSQG.lean`,
+`VerifyAxioms.lean`, `PrintAxioms.lean`, `lean-toolchain`, `lake-manifest.json`) are unchanged since `46d3b40`.
 
 Paper license: CC BY 4.0. Code license: Apache-2.0 (`LICENSE`, `NOTICE`).
 
