@@ -9,3 +9,7 @@ rev = "v4.22.0"
 
 [[lean_lib]]
 name = "OnsagerSQG"
+
+[[lean_lib]]
+name = "TruthGate"
+roots = ["TruthGate.Semantics"]

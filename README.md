@@ -182,3 +182,7 @@ via `CITATION.cff`.
 
 **AI disclosure:** prepared with AI assistance from Grok (drafting and checking aid). Grok is not
 an author or co-author; Benjamin Stanley Frohman is the sole author.
+
+## Truth Gate
+
+The conditional and consistency theorems of the paper are locked by an independent transcription in `TruthGate/Semantics.lean` and `truth-gate.lock.json`; see [TRUTH_GATE.md](TRUTH_GATE.md). Problems (A) and (B) stay open and are never asserted. The paper source is `paper/onsager-endpoint-sqg-preprint.tex` (CC BY 4.0).

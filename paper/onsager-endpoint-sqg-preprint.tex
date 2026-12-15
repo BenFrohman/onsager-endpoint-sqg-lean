@@ -1,0 +1,1016 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{fontspec}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{fvextra}
+\usepackage{longtable,booktabs,array}
+\usepackage{xcolor}
+\usepackage{xurl}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+\usepackage{newunicodechar}
+\setmonofont{DejaVu Sans Mono}[Scale=0.82]
+\newfontfamily\leanfont{DejaVu Sans Mono}[Scale=0.80]
+\newfontfamily\leanfb{DejaVu Math TeX Gyre}[Scale=0.80]
+\newunicodechar{ℓ}{{\leanfb ℓ}}
+\newunicodechar{𝓝}{{\leanfb 𝓝}}
+\newunicodechar{𝕋}{{\leanfb 𝕋}}
+\fvset{formatcom=\leanfont,breaklines=true,frame=single,framesep=2mm,rulecolor=\color{black!30},tabsize=2}
+\newcommand{\LeanInput}[1]{\VerbatimInput{#1}}
+\newcommand{\lean}[1]{\texttt{#1}}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{doi:#1}}
+\theoremstyle{definition}
+\newtheorem{problem}{Open Problem}
+\renewcommand{\theproblem}{\Alph{problem}}
+\newtheorem{hypothesis}{Named hypothesis}
+
+\title{The Onsager Endpoint and Critical SQG Casimir Conservation:\\
+A Kernel-Certified Lean~4 Framework with Both Problems Stated Open}
+\author{Benjamin Stanley Frohman\\[2pt]
+\small Independent Researcher, Texas, United States\\
+\small ORCID: \href{https://orcid.org/0009-0006-7068-3718}{0009-0006-7068-3718}}
+\date{December 14, 2026}
+
+\begin{document}
+\sloppy\emergencystretch=3em
+\maketitle
+\begin{center}\small \copyright{} 2026 Benjamin Stanley Frohman. Paper licensed under CC BY 4.0; Lean source under Apache-2.0.\\ Preprint, version 1, published 14 December 2026. Zenodo DOI: \doi{10.5281/zenodo.25222649}\end{center}
+
+\begin{abstract}
+We present a Lean~4 formalization, built on Mathlib, of the analytic setting around two open problems in incompressible fluid dynamics: (A)~the \emph{Onsager endpoint in H\"older space}, i.e.\ whether a weak solution of the three-dimensional incompressible Euler equations on the torus $\mathbb{T}^3$ that is continuous in time with a uniform spatial $C^{1/3}$ bound can fail to conserve kinetic energy; and (B)~\emph{critical Casimir conservation for the surface quasi-geostrophic (SQG) equation}, i.e.\ whether every continuous weak SQG solution on $\mathbb{T}^2$ with a uniform spatial $C^{1/3}$ bound conserves $\int F(\theta)\,dx$ for every smooth $F$. \textbf{Both problems remain open. Neither problem, nor its negation, is proved or asserted anywhere in this work or in the accompanying build.} Each is stated as a Lean proposition (a definition), and an automated guard fails the build if any theorem has type (A), $\neg$(A), (B), $\neg$(B) or \lean{True}.
+What the build does prove, with zero \lean{sorry} and only the standard axioms \lean{propext}, \lean{Classical.choice} and \lean{Quot.sound}, is a set of 48 kernel-checked theorems. They cover H\"older seminorm algebra and monotonicity in the exponent on the torus; properties of the energy and Casimir functionals; the linear algebra of the Reynolds stress used in convex integration (traceless decomposition, positive definiteness of every matrix within entrywise distance $r$ of the identity when $d\,r<1$, and positive semidefiniteness of every geometric-lemma decomposition); the equivalence between weak Euler solutions and Euler--Reynolds solutions with zero stress; and linearity of the Fourier-multiplier definition of $R^\perp$. They also include Constantin--E--Titi-type \emph{conditional} conservation theorems for Euler energy and for SQG Casimirs at every exponent $\alpha>1/3$, each taking its analytic inputs as explicit, named, unproved hypotheses. At $\alpha=1/3$ the decisive exponent $3\alpha-1$ vanishes and none of these theorems concludes anything, which is exactly where (A) and (B) are open. The development is pinned to Lean v4.22.0 and Mathlib v4.22.0 (commit \lean{79e94a0}) at repository commit \lean{46d3b40}, with a green continuous-integration run, a CI-generated axiom table, and a \lean{lean4checker} kernel replay of all 8 modules.
+\end{abstract}
+
+\section{Introduction}
+
+\paragraph{Onsager's conjecture.} In 1949 Onsager~\cite{Onsager1949} predicted that weak solutions of the incompressible Euler equations
+\[
+\partial_t u + \operatorname{div}(u\otimes u) + \nabla p = 0,\qquad \operatorname{div} u = 0,
+\]
+conserve kinetic energy when they are H\"older continuous with exponent $\alpha>1/3$, and that energy-dissipating solutions exist below $1/3$. The rigid half was proved by Constantin, E and Titi~\cite{CET1994} by a commutator estimate for the spatially mollified field $u_\ell$: the energy flux $\int \nabla u_\ell : \big((u\otimes u)_\ell - u_\ell\otimes u_\ell\big)$ is $O(\ell^{3\alpha-1})$, which tends to zero as $\ell\to0^+$ precisely when $\alpha>1/3$. The flexible half was developed through convex integration, begun for Euler by De Lellis and Sz\'ekelyhidi~\cite{DLSz2009,DLSz2013}. In that scheme each approximate solution $(v,\mathring R)$ solves the Euler--Reynolds system $\partial_t v + \operatorname{div}(v\otimes v) + \nabla p = \operatorname{div}\mathring R$, and the stress is kept in a compact region in which a geometric lemma writes it as a positive combination of rank-one-complement matrices $\mathrm{Id} - \xi_k\otimes\xi_k/|\xi_k|^2$. Isett~\cite{Isett2018} constructed, for every $\alpha<1/3$, weak solutions in $C_tC^\alpha_x$ that do not conserve energy, and Buckmaster, De Lellis, Sz\'ekelyhidi and Vicol~\cite{BDSV2019} constructed admissible (energy-dissipating) weak solutions in $C^{1/3-\varepsilon}$. Giri, Kwon and Novack~\cite{GKN2026} proved the $L^3$-based strong Onsager theorem: for every $\beta<1/3$ there are weak solutions that dissipate the total kinetic energy, satisfy the local energy inequality, and lie in $C^0_t(B^\beta_{3,\infty}\cap L^{1/(1-3\beta)})$.
+
+\paragraph{The endpoint.} None of these results reaches the exponent $1/3$ itself in the H\"older scale. Whether a dissipative weak Euler solution exists with exactly $C^{1/3}$ spatial regularity is \textbf{open}. The Constantin--E--Titi argument gives nothing there, because the rate $\ell^{3\alpha-1}$ becomes $\ell^0$, and the convex-integration constructions above all stop strictly below $1/3$.
+
+\paragraph{SQG.} The surface quasi-geostrophic equation $\partial_t\theta + u\cdot\nabla\theta = 0$, $u=R^\perp\theta=\nabla^\perp\Lambda^{-1}\theta$, is an active scalar equation whose formal conserved quantities include the Casimirs $\int F(\theta)\,dx$. Buckmaster, Shkoller and Vicol~\cite{BSV2019} proved that weak solutions of the inviscid SQG equation are not unique. The commutator mechanism of~\cite{CET1994} suggests that $\int F(\theta)$ is conserved by solutions with spatial H\"older regularity above $1/3$, since $u$ and $\theta$ have the same H\"older regularity and the flux is again $O(\ell^{3\alpha-1})$. Whether conservation holds at the critical exponent $1/3$, in the formulation given below, is \textbf{open}.
+
+\paragraph{Contribution.} This paper describes a Lean~4~\cite{Lean4} development, built on Mathlib~\cite{Mathlib2020}, that
+\begin{enumerate}
+\item states (A) and (B) precisely as Lean propositions, \lean{OnsagerEndpointHolder} and \nolinkurl{SQGCasimirCriticalConservation}, and \textbf{proves neither, nor either negation};
+\item states six literature inputs as named, unproved hypotheses, each cited to its source (Section~\ref{sec:hyp});
+\item proves 48 theorems, unconditional where the mathematics is elementary and explicitly conditional on the named hypotheses where it is not (Section~\ref{sec:results});
+\item is verified by continuous integration: a clean \lean{lake build}, a scan for \lean{sorry}, \lean{admit}, \lean{native\_decide} and axiom declarations, a CI-generated \lean{\#print axioms} table, the open-problem guard, and a \lean{lean4checker} kernel replay (Section~\ref{sec:verif}).
+\end{enumerate}
+The framework fixes, in machine-checked form, exactly what (A) and (B) say, exactly which analytic inputs the classical rigidity argument uses, and exactly why that argument stops at $1/3$. Any future proof or refutation of either problem can be stated against these definitions and checked by the same pipeline.
+
+\paragraph{What this paper does not claim.} It does not claim to resolve (A) or (B). It does not prove the Constantin--E--Titi commutator estimate, the mollifier convergence statements, the geometric lemma, or the Isett/BDSV theorem; these enter only as named hypotheses. Every conditional theorem below is stated with those hypotheses as explicit arguments and is not to be read as unconditional.
+
+\section{The formal setting}\label{sec:setting}
+
+All declarations live in the Lean namespace \lean{OnsagerSQG}. Lean code below is quoted verbatim from the source files at commit \nolinkurl{46d3b403d1384863186bf746a418ce31a5c3b8f5}; for theorems we quote the statement up to, but not including, the proof (\lean{:=}).
+
+\subsection{Torus, H\"older classes and functionals}
+Points of $\mathbb{R}^d$ are coordinate functions \lean{Fin d → ℝ} with Mathlib's sup norm. The torus $\mathbb{T}^d=\mathbb{R}^d/\mathbb{Z}^d$ is modelled by $\mathbb{Z}^d$-periodic functions on $\mathbb{R}^d$, integrated over the fundamental cube $[0,1)^d$, which has Lebesgue measure one (\lean{volume\_cube}).
+\begin{Verbatim}
+/-- `f` is `ℤ^d`-periodic, i.e. it is a function on the flat torus `𝕋^d = ℝ^d / ℤ^d`. -/
+def IsPeriodic {d : ℕ} {Y : Type*} (f : Pt d → Y) : Prop :=
+  ∀ (x : Pt d) (k : Fin d → ℤ), f (x + intVec k) = f x
+\end{Verbatim}
+H\"older seminorm bounds are taken over all of $\mathbb{R}^d$; for periodic functions this is equivalent, up to constants, to the seminorm on the torus.
+\begin{Verbatim}
+/-- `f` has Hölder seminorm at most `C` with exponent `α`:
+`dist (f x) (f y) ≤ C · dist x y ^ α` for all `x, y`. -/
+def HolderSemibound {X Y : Type*} [PseudoMetricSpace X] [PseudoMetricSpace Y]
+    (α C : ℝ) (f : X → Y) : Prop :=
+  ∀ x y, dist (f x) (f y) ≤ C * dist x y ^ α
+\end{Verbatim}
+\begin{Verbatim}
+/-- A space-time field is in `L^∞_t C^α_x` on `[0,T]`: one Hölder constant in space for
+every time `t ∈ [0,T]`. -/
+def UniformSpatialHolder {d : ℕ} {Y : Type*} [PseudoMetricSpace Y] (α T : ℝ)
+    (u : ℝ → Pt d → Y) : Prop :=
+  ∃ C, 0 ≤ C ∧ ∀ t ∈ Icc 0 T, HolderSemibound α C (u t)
+\end{Verbatim}
+The kinetic energy and the Casimir functionals are integrals over the fundamental cube.
+\begin{Verbatim}
+/-- Kinetic energy `E(u)(t) = ½ ∫_{[0,1)^d} |u(t,x)|² dx` of a periodic velocity field. -/
+noncomputable def kineticEnergy {d : ℕ} (u : ℝ → Pt d → Pt d) (t : ℝ) : ℝ :=
+  (1 / 2) * ∫ x in cube d, sqNorm (u t x)
+\end{Verbatim}
+\begin{Verbatim}
+/-- Energy conservation on `[0,T]`: `E(t₁) = E(t₂)` for all `t₁, t₂ ∈ [0,T]`. -/
+def EnergyConserved {d : ℕ} (T : ℝ) (u : ℝ → Pt d → Pt d) : Prop :=
+  ∀ t₁ ∈ Icc 0 T, ∀ t₂ ∈ Icc 0 T, kineticEnergy u t₁ = kineticEnergy u t₂
+\end{Verbatim}
+\begin{Verbatim}
+/-- Casimir functional `C_F(θ)(t) = ∫_{[0,1)^d} F(θ(t,x)) dx`. -/
+noncomputable def casimir {d : ℕ} (F : ℝ → ℝ) (θ : ℝ → Pt d → ℝ) (t : ℝ) : ℝ :=
+  ∫ x in cube d, F (θ t x)
+\end{Verbatim}
+\begin{Verbatim}
+/-- Conservation of the Casimir `∫ F(θ)` on `[0,T]`. -/
+def CasimirConserved {d : ℕ} (F : ℝ → ℝ) (T : ℝ) (θ : ℝ → Pt d → ℝ) : Prop :=
+  ∀ t₁ ∈ Icc 0 T, ∀ t₂ ∈ Icc 0 T, casimir F θ t₁ = casimir F θ t₂
+\end{Verbatim}
+
+\subsection{Weak Euler and Euler--Reynolds}
+Weak solutions are tested against smooth, periodic, divergence-free test fields compactly supported in time in $(0,T)$, which eliminates the pressure. Weak incompressibility and integrability of $u$ and $u\otimes u$ on the slab $(0,T)\times[0,1)^d$ are required. No initial-data condition is imposed.
+\begin{Verbatim}
+/-- `u` is a weak solution of the incompressible Euler equations on `(0,T) × 𝕋^d`:
+`u` is periodic, `u` and `u ⊗ u` are integrable on the slab, `div u = 0` weakly, and
+`∫∫ u · ∂_t φ + (u ⊗ u) : ∇φ = 0` for every smooth periodic divergence-free test field `φ`
+compactly supported in `(0,T)`. -/
+structure IsWeakEuler (d : ℕ) (T : ℝ) (u : ℝ → Pt d → Pt d) : Prop where
+  periodic : ∀ t, IsPeriodic (u t)
+  integrable_u : ∀ i, IntegrableOn (fun p : ℝ × Pt d => u p.1 p.2 i) (slab d T)
+  integrable_uu : ∀ i j, IntegrableOn (fun p : ℝ × Pt d => u p.1 p.2 i * u p.1 p.2 j) (slab d T)
+  weakDivFree : ∀ ψ : ℝ → Pt d → ℝ, IsTestScalar T ψ →
+    ∫ p in slab d T, ∑ i, u p.1 p.2 i * partialDeriv i (ψ p.1) p.2 = 0
+  momentum : ∀ φ : ℝ → Pt d → Pt d, IsDivFreeTestField T φ →
+    ∫ p in slab d T, (∑ i, u p.1 p.2 i * timeDeriv (fun t x => φ t x i) p.1 p.2 +
+      ∑ i, ∑ j, u p.1 p.2 i * u p.1 p.2 j * partialDeriv j (fun y => φ p.1 y i) p.2) = 0
+\end{Verbatim}
+\begin{Verbatim}
+/-- `(v, R̊)` is a weak solution of the Euler–Reynolds system
+`∂_t v + div(v ⊗ v) + ∇p = div R̊`, `div v = 0` on `(0,T) × 𝕋^d`, with `R̊` symmetric and
+traceless: `∫∫ v · ∂_t φ + (v ⊗ v − R̊) : ∇φ = 0` for every divergence-free test field. -/
+structure IsWeakEulerReynolds (d : ℕ) (T : ℝ) (v : ℝ → Pt d → Pt d)
+    (R : ℝ → Pt d → Matrix (Fin d) (Fin d) ℝ) : Prop where
+  periodic : ∀ t, IsPeriodic (v t)
+  integrable_v : ∀ i, IntegrableOn (fun p : ℝ × Pt d => v p.1 p.2 i) (slab d T)
+  integrable_vv : ∀ i j, IntegrableOn (fun p : ℝ × Pt d => v p.1 p.2 i * v p.1 p.2 j) (slab d T)
+  integrable_R : ∀ i j, IntegrableOn (fun p : ℝ × Pt d => R p.1 p.2 i j) (slab d T)
+  symm : ∀ t x, (R t x).IsSymm
+  traceless : ∀ t x, (R t x).trace = 0
+  weakDivFree : ∀ ψ : ℝ → Pt d → ℝ, IsTestScalar T ψ →
+    ∫ p in slab d T, ∑ i, v p.1 p.2 i * partialDeriv i (ψ p.1) p.2 = 0
+  momentum : ∀ φ : ℝ → Pt d → Pt d, IsDivFreeTestField T φ →
+    ∫ p in slab d T, (∑ i, v p.1 p.2 i * timeDeriv (fun t x => φ t x i) p.1 p.2 +
+      ∑ i, ∑ j, (v p.1 p.2 i * v p.1 p.2 j - R p.1 p.2 i j) *
+        partialDeriv j (fun y => φ p.1 y i) p.2) = 0
+\end{Verbatim}
+The compact-region condition of convex integration is formalized with the entrywise region around the identity:
+\begin{Verbatim}
+/-- The closed region of radius `r` around the identity (entrywise): `|A_ij − δ_ij| ≤ r`.
+This is the compact region in which the geometric lemma of convex integration operates. -/
+def NearIdentity {d : ℕ} (r : ℝ) (A : Matrix (Fin d) (Fin d) ℝ) : Prop :=
+  ∀ i j, |A i j - (1 : Matrix (Fin d) (Fin d) ℝ) i j| ≤ r
+\end{Verbatim}
+\begin{Verbatim}
+/-- The convex-integration compact-region condition: at every `(t,x)` the normalised stress
+`Id − R̊(t,x)/ρ(t)` lies in the closed region of radius `r` around `Id`, with `ρ(t) > 0`
+(the energy-gap profile). -/
+def StressInGeometricRegion {d : ℕ} (r : ℝ) (ρ : ℝ → ℝ)
+    (R : ℝ → Pt d → Matrix (Fin d) (Fin d) ℝ) : Prop :=
+  ∀ t x, 0 < ρ t ∧ NearIdentity r ((1 : Matrix (Fin d) (Fin d) ℝ) - (ρ t)⁻¹ • R t x)
+\end{Verbatim}
+
+\subsection{SQG and the operator $R^\perp$}
+Mathlib does not currently provide the Riesz transform on the torus, so the relation $u=R^\perp\theta$ is \emph{defined} directly by its Fourier multiplier $\hat u(k)= i(-k_2,k_1)/|k|\cdot\hat\theta(k)$ for $k\neq0$ and $\hat u(0)=0$, with Fourier coefficients computed as integrals over $[0,1)^2$.
+\begin{Verbatim}
+/-- `u = R^⊥θ = ∇^⊥ Λ^{-1} θ` on `𝕋²`, defined by the Fourier multiplier
+`û(k) = i (−k₂, k₁)/|k| · θ̂(k)` (`k ≠ 0`), `û(0) = 0`, for periodic integrable `θ, u`. -/
+structure IsRieszPerpVelocity (θ : Pt 2 → ℝ) (u : Pt 2 → Pt 2) : Prop where
+  periodic_θ : IsPeriodic θ
+  periodic_u : IsPeriodic u
+  integrable_θ : IntegrableOn θ (cube 2)
+  integrable_u : ∀ i, IntegrableOn (fun x => u x i) (cube 2)
+  fourier₀ : ∀ k : Fin 2 → ℤ, fourierCoeffCube (fun x => u x 0) k =
+    if k = 0 then 0 else Complex.I * (-(k 1 : ℂ)) / (latticeNorm2 k : ℂ) * fourierCoeffCube θ k
+  fourier₁ : ∀ k : Fin 2 → ℤ, fourierCoeffCube (fun x => u x 1) k =
+    if k = 0 then 0 else Complex.I * (k 0 : ℂ) / (latticeNorm2 k : ℂ) * fourierCoeffCube θ k
+\end{Verbatim}
+\begin{Verbatim}
+/-- `(θ, u)` is a weak SQG solution on `(0,T) × 𝕋²`: `u(t) = R^⊥θ(t)` for every `t`,
+`θ` and `θ u` are integrable on the slab, and `∫∫ θ (∂_t ψ + u · ∇ψ) = 0` for every
+smooth periodic test function `ψ` compactly supported in `(0,T)`. -/
+structure IsWeakSQG (T : ℝ) (θ : ℝ → Pt 2 → ℝ) (u : ℝ → Pt 2 → Pt 2) : Prop where
+  riesz : ∀ t, IsRieszPerpVelocity (θ t) (u t)
+  integrable_θ : IntegrableOn (fun p : ℝ × Pt 2 => θ p.1 p.2) (slab 2 T)
+  integrable_θu : ∀ i, IntegrableOn (fun p : ℝ × Pt 2 => θ p.1 p.2 * u p.1 p.2 i) (slab 2 T)
+  transport : ∀ ψ : ℝ → Pt 2 → ℝ, IsTestScalar T ψ →
+    ∫ p in slab 2 T, θ p.1 p.2 * (timeDeriv ψ p.1 p.2 +
+      ∑ i, u p.1 p.2 i * partialDeriv i (ψ p.1) p.2) = 0
+\end{Verbatim}
+
+\subsection{Mollification}
+\begin{Verbatim}
+/-- `ρ` is a standard mollifier on `ℝ^d`: smooth, nonnegative, supported in the unit ball,
+total mass one. -/
+structure IsMollifier {d : ℕ} (ρ : Pt d → ℝ) : Prop where
+  smooth : ContDiff ℝ (⊤ : ℕ∞) ρ
+  nonneg : ∀ y, 0 ≤ ρ y
+  support : ∀ y, 1 ≤ ‖y‖ → ρ y = 0
+  mass : ∫ y, ρ y = 1
+\end{Verbatim}
+\begin{Verbatim}
+/-- Spatial mollification `f_ℓ(x) = ∫ ℓ^{-d} ρ(y/ℓ) f(x − y) dy`. -/
+noncomputable def mollify {d : ℕ} {Y : Type*} [NormedAddCommGroup Y] [NormedSpace ℝ Y]
+    (ρ : Pt d → ℝ) (ℓ : ℝ) (f : Pt d → Y) (x : Pt d) : Y :=
+  ∫ y, ((ℓ ^ d)⁻¹ * ρ (ℓ⁻¹ • y)) • f (x - y)
+\end{Verbatim}
+
+\section{The two open problems}\label{sec:open}
+
+\begin{problem}[Onsager endpoint in H\"older space]\label{prob:A}
+There exist $T>0$ and a jointly continuous weak solution $u$ of the incompressible Euler equations on $(0,T)\times\mathbb{T}^3$ with a uniform-in-time spatial $C^{1/3}$ bound on $[0,T]$ whose kinetic energy is not constant on $[0,T]$.
+\end{problem}
+\begin{Verbatim}
+/-- A dissipative (energy non-conserving) weak Euler solution on `𝕋³` exists in
+`C^0_t C^β_x`: some `T > 0` and a jointly continuous weak solution `u` on `(0,T) × 𝕋³` with
+a uniform-in-time spatial `C^β` bound whose kinetic energy is not constant on `[0,T]`. -/
+def DissipativeHolderEulerExists (β : ℝ) : Prop :=
+  ∃ T : ℝ, 0 < T ∧ ∃ u : ℝ → Pt 3 → Pt 3, IsWeakEuler 3 T u ∧
+    Continuous (fun p : ℝ × Pt 3 => u p.1 p.2) ∧ UniformSpatialHolder β T u ∧
+    ¬ EnergyConserved T u
+\end{Verbatim}
+\begin{Verbatim}
+/-- OPEN PROBLEM (A), the Onsager endpoint in Hölder space: a dissipative weak Euler solution
+on `𝕋³` exists in `C^0_t C^{1/3}_x`. A definition only; NOT proved or disproved here. -/
+def OnsagerEndpointHolder : Prop := DissipativeHolderEulerExists (1 / 3)
+\end{Verbatim}
+
+\begin{problem}[Critical SQG Casimir conservation]\label{prob:B}
+For every $T>0$, every continuous weak SQG solution $(\theta,u)$ on $(0,T)\times\mathbb{T}^2$ with a uniform-in-time spatial $C^{1/3}$ bound on $[0,T]$ conserves $\int_{\mathbb{T}^2}F(\theta(t,x))\,dx$ on $[0,T]$ for every $C^\infty$ function $F:\mathbb{R}\to\mathbb{R}$.
+\end{problem}
+\begin{Verbatim}
+/-- Casimir conservation for weak SQG at regularity `α`: for every `T > 0`, every
+continuous weak SQG solution in `L^∞_t C^α_x` on `[0,T]` conserves `∫ F(θ)` for every
+smooth `F`. -/
+def SQGCasimirConservationAt (α : ℝ) : Prop :=
+  ∀ T : ℝ, 0 < T → ∀ (θ : ℝ → Pt 2 → ℝ) (u : ℝ → Pt 2 → Pt 2), IsWeakSQG T θ u →
+    Continuous (fun p : ℝ × Pt 2 => θ p.1 p.2) → UniformSpatialHolder α T θ →
+    ∀ F : ℝ → ℝ, ContDiff ℝ (⊤ : ℕ∞) F → CasimirConserved F T θ
+\end{Verbatim}
+\begin{Verbatim}
+/-- OPEN PROBLEM (B): at the critical `1/3` threshold, every Casimir `∫ F(θ)` is conserved
+by every continuous weak SQG solution in `L^∞_t C^{1/3}_x`. A definition only; NOT proved or
+disproved here. -/
+def SQGCasimirCriticalConservation : Prop := SQGCasimirConservationAt (1 / 3)
+\end{Verbatim}
+
+\paragraph{Status.} \textbf{Both (A) and (B) remain open.} In the build they are definitions only. No theorem has type (A), $\neg$(A), (B) or $\neg$(B), and CI enforces this mechanically (Section~\ref{sec:verif}). The formulations are specific: (A) is stated in $C^0_tC^{1/3}_x$, with \textquotedblleft dissipative\textquotedblright{} meaning that the energy is not constant on $[0,T]$, and (B) is stated in the uniform H\"older class $L^\infty_tC^{1/3}_x$ for all smooth $F$ simultaneously. Other natural formulations, such as Besov $B^{1/3}_{3,\infty}$ versions, a particular Casimir, or admissibility conditions, are not formalized here.
+
+\section{Named literature hypotheses (not proved)}\label{sec:hyp}
+
+The following six propositions are stated so that implications can be proved from them. \textbf{None of them is proved in the build, and none is used as an axiom.} Each enters a theorem only as an explicit argument.
+
+\begin{hypothesis}[\lean{IsettBDSVTheorem}; Isett~\cite{Isett2018}, Buckmaster--De Lellis--Sz\'ekelyhidi--Vicol~\cite{BDSV2019}]
+For every $0<\beta<1/3$, a dissipative weak Euler solution exists in $C^0_tC^\beta_x$ on $\mathbb{T}^3$.
+\end{hypothesis}
+\begin{Verbatim}
+/-- LITERATURE RESULT, NOT PROVED HERE (Isett 2018, Ann. Math.; Buckmaster–De Lellis–
+Székelyhidi–Vicol 2019, CPAM): for every `0 < β < 1/3` a dissipative weak Euler solution exists
+in `C^β`. Stated only so that implications can be proved; it is never used as an axiom. -/
+def IsettBDSVTheorem : Prop :=
+  ∀ β : ℝ, 0 < β → β < 1 / 3 → DissipativeHolderEulerExists β
+\end{Verbatim}
+
+\begin{hypothesis}[\lean{GeometricLemma}; De Lellis--Sz\'ekelyhidi~\cite{DLSz2013}, in the convex-integration framework of~\cite{DLSz2009}]
+A formulation of the geometric lemma on the entrywise region of radius $r_0$ around the identity.
+\end{hypothesis}
+\begin{Verbatim}
+/-- The geometric lemma (De Lellis–Székelyhidi), stated as a named `Prop`:
+there are finitely many nonzero integer directions `ξ_k` and functions `γ_k`, smooth on the
+region of radius `r₀` around `Id`, with `R = ∑_k γ_k(R)² (Id − ξ_k ⊗ ξ_k / |ξ_k|²)` for every
+symmetric `R` in that region. A literature lemma; it is NOT proved in this repository and
+enters theorems only as an explicit hypothesis. -/
+def GeometricLemma (d : ℕ) (r₀ : ℝ) : Prop :=
+  0 < r₀ ∧ ∃ (N : ℕ) (ξ : Fin N → Fin d → ℤ) (γ : Fin N → Matrix (Fin d) (Fin d) ℝ → ℝ),
+    (∀ k, ξ k ≠ 0) ∧
+    (∀ k, ContDiffOn ℝ (⊤ : ℕ∞) (fun A : Fin d → Fin d → ℝ => γ k (Matrix.of A))
+      {A | NearIdentity r₀ (Matrix.of A)}) ∧
+    ∀ R : Matrix (Fin d) (Fin d) ℝ, R.IsSymm → NearIdentity r₀ R →
+      R = ∑ k, (γ k R) ^ 2 • perpProj (intVec (ξ k))
+\end{Verbatim}
+
+\begin{hypothesis}[\lean{CETCommutatorEstimate}; Constantin--E--Titi~\cite{CET1994}]
+The energy of the spatial mollification of a $C^0_tC^\alpha_x$ weak Euler solution varies on $[0,T]$ by at most $C\ell^{3\alpha-1}$ for $0<\ell\le1$.
+\end{hypothesis}
+\begin{Verbatim}
+/-- Named analytic hypothesis (Constantin–E–Titi commutator estimate, NOT proved here): for
+every weak Euler solution `u` on `𝕋³` in `C^0_t C^α_x`, the energies of the spatial
+mollifications `u_ℓ = u * ρ_ℓ` vary on `[0,T]` by at most `C ℓ^{3α−1}`, `0 < ℓ ≤ 1`
+(from `d/dt E(u_ℓ) = ∫ ∇u_ℓ : ((u ⊗ u)_ℓ − u_ℓ ⊗ u_ℓ)`). -/
+def CETCommutatorEstimate (α : ℝ) (ρ : Pt 3 → ℝ) : Prop :=
+  ∀ T : ℝ, 0 < T → ∀ u : ℝ → Pt 3 → Pt 3, IsWeakEuler 3 T u →
+    Continuous (fun p : ℝ × Pt 3 => u p.1 p.2) → UniformSpatialHolder α T u →
+    ∃ C : ℝ, ∀ ℓ : ℝ, 0 < ℓ → ℓ ≤ 1 → ∀ t₁ ∈ Icc 0 T, ∀ t₂ ∈ Icc 0 T,
+      |kineticEnergy (fun s => mollify ρ ℓ (u s)) t₂ -
+        kineticEnergy (fun s => mollify ρ ℓ (u s)) t₁| ≤ C * ℓ ^ (3 * α - 1)
+\end{Verbatim}
+
+\begin{hypothesis}[\lean{MollifiedEnergyConverges}; standard mollifier convergence]
+For continuous periodic fields, the energies of the mollifications converge to the energy as $\ell\to0^+$.
+\end{hypothesis}
+\begin{Verbatim}
+/-- Named analytic hypothesis (mollifier convergence, NOT proved here): for a continuous
+periodic field, `E(u_ℓ)(t) → E(u)(t)` as `ℓ → 0⁺`. -/
+def MollifiedEnergyConverges (ρ : Pt 3 → ℝ) : Prop :=
+  ∀ u : ℝ → Pt 3 → Pt 3, Continuous (fun p : ℝ × Pt 3 => u p.1 p.2) →
+    (∀ t, IsPeriodic (u t)) → ∀ t : ℝ,
+      Tendsto (fun ℓ => kineticEnergy (fun s => mollify ρ ℓ (u s)) t) (𝓝[>] 0)
+        (𝓝 (kineticEnergy u t))
+\end{Verbatim}
+
+\begin{hypothesis}[\lean{SQGCasimirCommutatorEstimate}; the commutator estimate of~\cite{CET1994} transposed to SQG Casimirs]
+The Casimir of the spatial mollification of a continuous $L^\infty_tC^\alpha_x$ weak SQG solution varies on $[0,T]$ by at most $C\ell^{3\alpha-1}$ for $0<\ell\le1$.
+\end{hypothesis}
+\begin{Verbatim}
+/-- Named analytic hypothesis (CET-type commutator estimate for SQG, NOT proved here): for
+every continuous weak SQG solution in `L^∞_t C^α_x` the Casimir of the mollified scalar
+`θ_ℓ` varies on `[0,T]` by at most `C ℓ^{3α−1}` (from
+`d/dt ∫ F(θ_ℓ) = ∫ F''(θ_ℓ) ∇θ_ℓ · ((uθ)_ℓ − u_ℓ θ_ℓ)`). -/
+def SQGCasimirCommutatorEstimate (α : ℝ) (ρ : Pt 2 → ℝ) (F : ℝ → ℝ) : Prop :=
+  ∀ T : ℝ, 0 < T → ∀ (θ : ℝ → Pt 2 → ℝ) (u : ℝ → Pt 2 → Pt 2), IsWeakSQG T θ u →
+    Continuous (fun p : ℝ × Pt 2 => θ p.1 p.2) → UniformSpatialHolder α T θ →
+    ∃ C : ℝ, ∀ ℓ : ℝ, 0 < ℓ → ℓ ≤ 1 → ∀ t₁ ∈ Icc 0 T, ∀ t₂ ∈ Icc 0 T,
+      |casimir F (fun s => mollify ρ ℓ (θ s)) t₂ -
+        casimir F (fun s => mollify ρ ℓ (θ s)) t₁| ≤ C * ℓ ^ (3 * α - 1)
+\end{Verbatim}
+
+\begin{hypothesis}[\lean{MollifiedCasimirConverges}; standard mollifier convergence]
+For continuous periodic scalars, $\int F(\theta_\ell(t))\to\int F(\theta(t))$ as $\ell\to0^+$.
+\end{hypothesis}
+\begin{Verbatim}
+/-- Named analytic hypothesis (NOT proved here): for continuous periodic `θ`,
+`∫ F(θ_ℓ(t)) → ∫ F(θ(t))` as `ℓ → 0⁺`. -/
+def MollifiedCasimirConverges (ρ : Pt 2 → ℝ) (F : ℝ → ℝ) : Prop :=
+  ∀ θ : ℝ → Pt 2 → ℝ, Continuous (fun p : ℝ × Pt 2 => θ p.1 p.2) →
+    (∀ t, IsPeriodic (θ t)) → ∀ t : ℝ,
+      Tendsto (fun ℓ => casimir F (fun s => mollify ρ ℓ (θ s)) t) (𝓝[>] 0)
+        (𝓝 (casimir F θ t))
+\end{Verbatim}
+
+\paragraph{Remark on the kernel $\rho$.} The hypotheses involving a kernel are quantified over an arbitrary function \lean{ρ : Pt d → ℝ}; the predicate \lean{IsMollifier} is defined but is not imposed inside them. Because the conditional theorems take these hypotheses as arguments, this affects only which $\rho$ the hypotheses can be discharged for. They are intended to be supplied for a genuine mollifier; for a degenerate $\rho$ (for example $\rho\equiv0$) \lean{MollifiedEnergyConverges ρ} is false and the corresponding conditional theorem is vacuous. No unconditional statement depends on this.
+
+\section{Certified results}\label{sec:results}
+
+All 48 theorems are listed with their CI-generated axiom sets in Table~\ref{tab:axioms} and quoted verbatim in Appendix~\ref{app:all}. We group them here and quote the main statements.
+
+\subsection{H\"older classes (unconditional)}
+\lean{holderSemibound\_const}, \lean{HolderSemibound.add}, \lean{HolderSemibound.const\_smul}, \lean{HolderSemibound.mono\_const}, \lean{IsHolder.add} and \lean{IsHolder.const\_smul} give the seminorm algebra. Monotonicity in the exponent holds for bounded functions, and jointly continuous periodic fields are bounded:
+\begin{Verbatim}
+/-- Monotonicity of Hölder bounds in the exponent for bounded functions: if `0 ≤ β ≤ α`,
+`f` has `C^α` seminorm at most `C` and oscillation at most `M`, then `f` has `C^β`
+seminorm at most `max C M`. (Near the diagonal `d^α ≤ d^β`; far from it the oscillation
+bound wins since `d^β ≥ 1`.) -/
+theorem HolderSemibound.mono_exponent {X Y : Type*} [PseudoMetricSpace X] [PseudoMetricSpace Y]
+    {α β C M : ℝ} {f : X → Y} (hβ : 0 ≤ β) (hβα : β ≤ α) (hC : 0 ≤ C)
+    (hM : ∀ x y, dist (f x) (f y) ≤ M) (hf : HolderSemibound α C f) :
+    HolderSemibound β (max C M) f
+\end{Verbatim}
+\begin{Verbatim}
+/-- A space-time field that is jointly continuous and `ℤ^d`-periodic in space is uniformly
+bounded on `[0,T] × ℝ^d`. -/
+theorem bounded_of_continuous_periodic {d : ℕ} {Y : Type*} [SeminormedAddCommGroup Y]
+    (T : ℝ) (u : ℝ → Pt d → Y) (hc : Continuous (fun p : ℝ × Pt d => u p.1 p.2))
+    (hp : ∀ t, IsPeriodic (u t)) : ∃ B, 0 ≤ B ∧ ∀ t ∈ Icc 0 T, ∀ x, ‖u t x‖ ≤ B
+\end{Verbatim}
+\begin{Verbatim}
+/-- Monotonicity of `L^∞_t C^α_x` in the exponent for continuous periodic fields:
+`0 ≤ β ≤ α` and `u ∈ L^∞_t C^α_x` imply `u ∈ L^∞_t C^β_x` (the torus is bounded). -/
+theorem UniformSpatialHolder.mono_exponent {d : ℕ} {Y : Type*} [SeminormedAddCommGroup Y]
+    {α β T : ℝ} {u : ℝ → Pt d → Y} (hβ : 0 ≤ β) (hβα : β ≤ α)
+    (hc : Continuous (fun p : ℝ × Pt d => u p.1 p.2)) (hp : ∀ t, IsPeriodic (u t))
+    (hu : UniformSpatialHolder α T u) : UniformSpatialHolder β T u
+\end{Verbatim}
+
+\subsection{Energy and Casimir functionals (unconditional)}
+\lean{sqNorm\_nonneg}, \lean{sqNorm\_smul}, \lean{kineticEnergy\_nonneg}, \lean{kineticEnergy\_zero}, \lean{kineticEnergy\_smul} ($E(cu)=c^2E(u)$) and \lean{EnergyConserved.smul}; \lean{casimir\_const} ($\int_{\mathbb{T}^d}c=c$), \lean{casimir\_const\_mul}, \lean{casimir\_add} and \lean{casimir\_mono} (under integrability); and \lean{CasimirConserved.add} and \lean{CasimirConserved.const\_mul}: conserved Casimirs are closed under sums, given integrability on $[0,T]$, and under scalar multiples.
+
+\subsection{Reynolds-stress linear algebra (unconditional)}
+The traceless decomposition $R=\mathring R+(\operatorname{tr}R/d)\,\mathrm{Id}$ exists and is unique for $d\neq0$ (\lean{trace\_tracelessPart}, \lean{tracelessPart\_isSymm}, \lean{tracelessPart\_add\_trace}, \lean{tracelessPart\_unique}); the quadratic-form identities are \lean{quadForm\_add}, \lean{quadForm\_smul}, \lean{quadForm\_sub}, \lean{quadForm\_one} and \lean{quadForm\_vecMulVec}. The central estimates are:
+\begin{Verbatim}
+/-- Every matrix in the region `|A − Id|_∞ ≤ r` with `d r < 1` is positive definite
+(a Gershgorin / Cauchy–Schwarz estimate). -/
+theorem isPDQuad_of_nearIdentity {d : ℕ} {r : ℝ} {A : Matrix (Fin d) (Fin d) ℝ}
+    (hA : NearIdentity r A) (hr : (d : ℝ) * r < 1) : IsPDQuad A
+\end{Verbatim}
+\begin{Verbatim}
+/-- `Id − v ⊗ v / |v|²` is positive semidefinite (Cauchy–Schwarz). -/
+theorem isPSDQuad_perpProj {d : ℕ} (v : Fin d → ℝ) : IsPSDQuad (perpProj v)
+\end{Verbatim}
+\begin{Verbatim}
+/-- Any nonnegative combination `∑_k c_k (Id − ξ_k ⊗ ξ_k / |ξ_k|²)` is positive
+semidefinite; in particular every decomposition produced by the geometric lemma,
+`R = ∑_k γ_k(R)² (Id − ξ_k ⊗ ξ_k / |ξ_k|²)`, is. -/
+theorem isPSDQuad_sum_perpProj {d N : ℕ} (c : Fin N → ℝ) (hc : ∀ k, 0 ≤ c k)
+    (ξ : Fin N → Fin d → ℝ) : IsPSDQuad (∑ k, c k • perpProj (ξ k))
+\end{Verbatim}
+
+\subsection{Weak Euler and the stress region}
+Unconditionally, weak Euler solutions are exactly the Euler--Reynolds solutions with zero stress:
+\begin{Verbatim}
+/-- Weak Euler solutions are exactly the Euler–Reynolds solutions with zero Reynolds stress. -/
+theorem isWeakEuler_iff_eulerReynolds_zero {d : ℕ} {T : ℝ} {u : ℝ → Pt d → Pt d} :
+    IsWeakEuler d T u ↔ IsWeakEulerReynolds d T u (fun _ _ => 0)
+\end{Verbatim}
+Under the region condition with $d\,r<1$, the matrix $\rho(t)\,\mathrm{Id}-\mathring R(t,x)$ is positive definite everywhere. \emph{Conditional on the named hypothesis} \lean{GeometricLemma d r₀}, every symmetric matrix in its region is positive semidefinite:
+\begin{Verbatim}
+/-- If the stress stays in the region with `d r < 1`, then `ρ Id − R̊` is positive definite
+everywhere (so it is a legitimate "`∑ a_k² ξ_k ⊗ ξ_k`"-type target for the perturbation). -/
+theorem StressInGeometricRegion.isPDQuad {d : ℕ} {r : ℝ} {ρ : ℝ → ℝ}
+    {R : ℝ → Pt d → Matrix (Fin d) (Fin d) ℝ} (h : StressInGeometricRegion r ρ R)
+    (hr : (d : ℝ) * r < 1) (t : ℝ) (x : Pt d) :
+    IsPDQuad (ρ t • (1 : Matrix (Fin d) (Fin d) ℝ) - R t x)
+\end{Verbatim}
+\begin{Verbatim}
+/-- Conditional on the geometric lemma: every symmetric matrix in its region is positive
+semidefinite (each summand `γ_k² (Id − ξ_k ⊗ ξ_k / |ξ_k|²)` is). -/
+theorem isPSDQuad_of_geometricLemma {d : ℕ} {r₀ : ℝ} (hGL : GeometricLemma d r₀)
+    {R : Matrix (Fin d) (Fin d) ℝ} (hR : R.IsSymm) (hnear : NearIdentity r₀ R) :
+    IsPSDQuad R
+\end{Verbatim}
+
+\subsection{SQG multiplier (unconditional)}
+\begin{Verbatim}
+/-- Fourier coefficients are linear: `(c f)^(k) = c f̂(k)`. -/
+theorem fourierCoeffCube_const_mul {d : ℕ} (c : ℝ) (f : Pt d → ℝ) (k : Fin d → ℤ) :
+    fourierCoeffCube (fun x => c * f x) k = (c : ℂ) * fourierCoeffCube f k
+\end{Verbatim}
+\begin{Verbatim}
+/-- The relation `u = R^⊥θ` is linear: `u = R^⊥θ` implies `c u = R^⊥(c θ)`. -/
+theorem IsRieszPerpVelocity.const_smul {θ : Pt 2 → ℝ} {u : Pt 2 → Pt 2}
+    (h : IsRieszPerpVelocity θ u) (c : ℝ) :
+    IsRieszPerpVelocity (fun x => c * θ x) (fun x => c • u x)
+\end{Verbatim}
+
+\subsection{The limit lemma and the conditional conservation theorems}
+The following abstract limit argument is unconditional: if regularized quantities converge at $t_1,t_2$ and their increments are $O(\ell^p)$ with $p>0$, the limits agree.
+\begin{Verbatim}
+/-- The limit argument behind Onsager's conjecture, positive direction: if a family of
+regularised quantities converges to `E` at `t₁, t₂` and its increments are `O(ℓ^p)` with
+`p > 0`, then `E(t₁) = E(t₂)`. -/
+theorem eq_of_regularized_increment_bound {E : ℝ → ℝ} {Eℓ : ℝ → ℝ → ℝ} {p C t₁ t₂ : ℝ}
+    (hp : 0 < p)
+    (h₁ : Tendsto (fun ℓ => Eℓ ℓ t₁) (𝓝[>] 0) (𝓝 (E t₁)))
+    (h₂ : Tendsto (fun ℓ => Eℓ ℓ t₂) (𝓝[>] 0) (𝓝 (E t₂)))
+    (hinc : ∀ ℓ, 0 < ℓ → ℓ ≤ 1 → |Eℓ ℓ t₂ - Eℓ ℓ t₁| ≤ C * ℓ ^ p) : E t₁ = E t₂
+\end{Verbatim}
+Combining it with the named hypotheses gives the conditional rigidity theorems. \textbf{Each requires $\alpha>1/3$ and takes the named hypotheses as explicit arguments.}
+\begin{Verbatim}
+/-- Constantin–E–Titi, conditional form: assuming the commutator estimate and mollifier
+convergence (named hypotheses), every weak Euler solution on `𝕋³` in `C^0_t C^α_x` with
+`α > 1/3` conserves energy. At `α = 1/3` the exponent `3α − 1` vanishes and no conclusion
+follows, which is exactly why the endpoint (A) is open. -/
+theorem energyConserved_of_CET {α : ℝ} {ρ : Pt 3 → ℝ} (hCET : CETCommutatorEstimate α ρ)
+    (hconv : MollifiedEnergyConverges ρ) (hα : 1 / 3 < α) {T : ℝ} (hT : 0 < T)
+    {u : ℝ → Pt 3 → Pt 3} (hE : IsWeakEuler 3 T u)
+    (hc : Continuous (fun p : ℝ × Pt 3 => u p.1 p.2)) (hH : UniformSpatialHolder α T u) :
+    EnergyConserved T u
+\end{Verbatim}
+\begin{Verbatim}
+/-- Conditional rigidity above the threshold: under the same named hypotheses there is no
+dissipative weak Euler solution in `C^0_t C^α_x` for `α > 1/3`. (Says nothing about
+`α = 1/3`.) -/
+theorem not_dissipativeHolderEulerExists_of_CET {α : ℝ} {ρ : Pt 3 → ℝ}
+    (hCET : CETCommutatorEstimate α ρ) (hconv : MollifiedEnergyConverges ρ) (hα : 1 / 3 < α) :
+    ¬ DissipativeHolderEulerExists α
+\end{Verbatim}
+\begin{Verbatim}
+/-- CET-type conditional conservation for SQG: assuming the two named hypotheses, a
+continuous weak SQG solution in `L^∞_t C^α_x` with `α > 1/3` conserves `∫ F(θ)`.
+At `α = 1/3` no conclusion follows; that endpoint is problem (B). -/
+theorem casimirConserved_of_commutator {α : ℝ} {ρ : Pt 2 → ℝ} {F : ℝ → ℝ}
+    (hcomm : SQGCasimirCommutatorEstimate α ρ F) (hconv : MollifiedCasimirConverges ρ F)
+    (hα : 1 / 3 < α) {T : ℝ} (hT : 0 < T) {θ : ℝ → Pt 2 → ℝ} {u : ℝ → Pt 2 → Pt 2}
+    (hS : IsWeakSQG T θ u) (hc : Continuous (fun p : ℝ × Pt 2 => θ p.1 p.2))
+    (hH : UniformSpatialHolder α T θ) : CasimirConserved F T θ
+\end{Verbatim}
+\begin{Verbatim}
+/-- Conditional conservation for SQG above the threshold, for all smooth `F` at once:
+if the named hypotheses hold for every smooth `F` at some `α > 1/3`, then
+`SQGCasimirConservationAt α` holds. (Says nothing about `α = 1/3`.) -/
+theorem sqgCasimirConservationAt_of_commutator {α : ℝ} {ρ : Pt 2 → ℝ}
+    (hcomm : ∀ F : ℝ → ℝ, ContDiff ℝ (⊤ : ℕ∞) F → SQGCasimirCommutatorEstimate α ρ F)
+    (hconv : ∀ F : ℝ → ℝ, ContDiff ℝ (⊤ : ℕ∞) F → MollifiedCasimirConverges ρ F)
+    (hα : 1 / 3 < α) : SQGCasimirConservationAt α
+\end{Verbatim}
+
+\paragraph{Why nothing follows at $\alpha=1/3$.} The hypothesis $\alpha>1/3$ is used only to make the exponent $p=3\alpha-1$ in \lean{eq\_of\_regularized\_increment\_bound} strictly positive. At $\alpha=1/3$ the commutator hypotheses bound the increments only by a constant $C\ell^0=C$, which does not force the increments of the limit to vanish. Hence none of the four theorems above says anything about (A) or (B).
+
+\subsection{Monotonicity and consistency implications}
+\begin{Verbatim}
+/-- Monotonicity: a dissipative solution in `C^α` is one in `C^β` for `0 ≤ β ≤ α`
+(continuous periodic fields are bounded, so Hölder classes on the torus decrease in `α`). -/
+theorem DissipativeHolderEulerExists.mono {α β : ℝ} (hβ : 0 ≤ β) (hβα : β ≤ α)
+    (h : DissipativeHolderEulerExists α) : DissipativeHolderEulerExists β
+\end{Verbatim}
+\begin{Verbatim}
+/-- Monotonicity: conservation at regularity `β` implies conservation at every `α ≥ β ≥ 0`. -/
+theorem SQGCasimirConservationAt.mono {α β : ℝ} (hβ : 0 ≤ β) (hβα : β ≤ α)
+    (h : SQGCasimirConservationAt β) : SQGCasimirConservationAt α
+\end{Verbatim}
+The two consistency implications below show that the formal statements of (A) and (B) sit correctly relative to the known ranges. They take (A) or (B) as a \emph{hypothesis}, so \textbf{they prove neither (A), nor (B), nor the Isett/BDSV theorem}:
+\begin{Verbatim}
+/-- Consistency check: the open endpoint statement (A) would imply the known
+Isett / BDSV range. (This proves neither (A) nor the Isett–BDSV theorem.) -/
+theorem onsagerEndpoint_implies_isettBDSV : OnsagerEndpointHolder → IsettBDSVTheorem
+\end{Verbatim}
+\begin{Verbatim}
+/-- Consistency check: the open critical statement (B) would imply conservation for every
+`α ≥ 1/3`. (This proves neither.) -/
+theorem sqgCasimirCritical_implies_above (h : SQGCasimirCriticalConservation) {α : ℝ}
+    (hα : 1 / 3 ≤ α) : SQGCasimirConservationAt α
+\end{Verbatim}
+
+\section{Verification}\label{sec:verif}
+
+\paragraph{Pinned environment.} Toolchain \lean{leanprover/lean4:v4.22.0}; Mathlib tag \lean{v4.22.0}, commit \nolinkurl{79e94a093aff4a60fb1b1f92d9681e407124c2ca}; \lean{lake-manifest.json} is committed (SHA-256 \nolinkurl{e7c77926283619bdc1cc20b7875fa5497060f608f38b85045e3f6c1b019a61b9}).
+
+\paragraph{Continuous integration.} The CI workflow runs on every push and pull request to \lean{main}. The run certifying this paper is GitHub Actions run \lean{49410556787} (push to \lean{main}, head commit \nolinkurl{46d3b403d1384863186bf746a418ce31a5c3b8f5}, conclusion \emph{success}). Its artifact \lean{16816623739}, named \nolinkurl{lean-verification-bundle-46d3b403d1384863186bf746a418ce31a5c3b8f5}, contains the build log, \lean{axiom-table.md}, \lean{kernel-certificate.txt} and the remaining logs. The run:
+\begin{itemize}
+\item builds the library with \lean{lake build}, with warnings failing the job;
+\item scans all 10 \lean{.lean} files for \lean{sorry}, \lean{admit}, \lean{native\_decide}, \lean{sorryAx} and \lean{axiom} declarations (none found);
+\item runs \lean{VerifyAxioms.lean}, which checks that every theorem and definition depends only on \lean{propext}, \lean{Classical.choice} and \lean{Quot.sound}, and applies the \emph{open-problem guard}: the build fails if any theorem's type is \lean{OnsagerEndpointHolder}, \lean{¬ OnsagerEndpointHolder}, \nolinkurl{SQGCasimirCriticalConservation}, \lean{¬ SQGCasimirCriticalConservation} or \lean{True};
+\item runs \lean{\#print axioms} on all 48 theorems and cross-checks the result against \lean{VerifyAxioms} and the sources;
+\item replays all 8 modules (\lean{OnsagerSQG} and its seven submodules) through the Lean kernel with \lean{lean4checker} at tag \lean{v4.22.0}.
+\end{itemize}
+
+\paragraph{Earlier certified commit.} The commit \nolinkurl{810e090cefae7fc3d7a7de0e15c6240b77d8285f} (GitHub Actions run \lean{49375745269}, artifact \lean{16801093550}) passed the same workflow. It differs from the commit cited above only in \lean{README.md} (pull request~\#2); every \lean{.lean} file, \lean{lakefile.toml}, \lean{lake-manifest.json} and \lean{lean-toolchain} is byte-identical, and the two runs produce identical axiom tables. Both bundles are deposited with this record.
+
+\paragraph{Axiom table.} Table~\ref{tab:axioms} reproduces the theorem section of \lean{axiom-table.md} from artifact \lean{16816623739}. The table was generated by CI and is transcribed here mechanically, not retyped (SHA-256 of the file: \nolinkurl{c197fedd113eea5dbb8e091b55d89c90ae9e8a4661651d2830a2f8d9b10583ce}). The same file lists the 44 definitions and structures, all on the same three axioms. The artifact's \lean{kernel-certificate.txt} has SHA-256 \nolinkurl{5edca66af95f6f88790ba40fd9ac6a7077a72cda816bbc51573e5405b4a3651a}.
+
+\begingroup\scriptsize
+\begin{longtable}{@{}r l l l@{}}
+\caption{CI-generated \lean{\#print axioms} table: run \lean{49410556787}, artifact \lean{16816623739}.}\label{tab:axioms}\\
+\toprule
+\# & Theorem & File & \texttt{\#print axioms} \\
+\midrule
+\endfirsthead
+\toprule
+\# & Theorem & File & \texttt{\#print axioms} \\
+\midrule
+\endhead
+1 & \texttt{OnsagerSQG.isWeakEuler\_iff\_eulerReynolds\_zero} & \texttt{Euler.lean} & \texttt{propext, Classical.choice, Quot.sound} \\
+2 & \texttt{OnsagerSQG.StressInGeometricRegion.isPDQuad} & \texttt{Euler.lean} & \texttt{propext, Classical.choice, Quot.sound} \\
+3 & \texttt{OnsagerSQG.isPSDQuad\_of\_geometricLemma} & \texttt{Euler.lean} & \texttt{propext, Classical.choice, Quot.sound} \\
+4 & \texttt{OnsagerSQG.sqNorm\_nonneg} & \texttt{Functionals.lean} & \texttt{propext, Classical.choice, Quot.sound} \\
+5 & \texttt{OnsagerSQG.sqNorm\_smul} & \texttt{Functionals.lean} & \texttt{propext, Classical.choice, Quot.sound} \\
+6 & \texttt{OnsagerSQG.kineticEnergy\_nonneg} & \texttt{Functionals.lean} & \texttt{propext, Classical.choice, Quot.sound} \\
+7 & \texttt{OnsagerSQG.kineticEnergy\_zero} & \texttt{Functionals.lean} & \texttt{propext, Classical.choice, Quot.sound} \\
+8 & \texttt{OnsagerSQG.kineticEnergy\_smul} & \texttt{Functionals.lean} & \texttt{propext, Classical.choice, Quot.sound} \\
+9 & \texttt{OnsagerSQG.EnergyConserved.smul} & \texttt{Functionals.lean} & \texttt{propext, Classical.choice, Quot.sound} \\
+10 & \texttt{OnsagerSQG.casimir\_const} & \texttt{Functionals.lean} & \texttt{propext, Classical.choice, Quot.sound} \\
+11 & \texttt{OnsagerSQG.casimir\_const\_mul} & \texttt{Functionals.lean} & \texttt{propext, Classical.choice, Quot.sound} \\
+12 & \texttt{OnsagerSQG.casimir\_add} & \texttt{Functionals.lean} & \texttt{propext, Classical.choice, Quot.sound} \\
+13 & \texttt{OnsagerSQG.casimir\_mono} & \texttt{Functionals.lean} & \texttt{propext, Classical.choice, Quot.sound} \\
+14 & \texttt{OnsagerSQG.CasimirConserved.add} & \texttt{Functionals.lean} & \texttt{propext, Classical.choice, Quot.sound} \\
+15 & \texttt{OnsagerSQG.CasimirConserved.const\_mul} & \texttt{Functionals.lean} & \texttt{propext, Classical.choice, Quot.sound} \\
+16 & \texttt{OnsagerSQG.holderSemibound\_const} & \texttt{Holder.lean} & \texttt{propext, Classical.choice, Quot.sound} \\
+17 & \texttt{OnsagerSQG.HolderSemibound.add} & \texttt{Holder.lean} & \texttt{propext, Classical.choice, Quot.sound} \\
+18 & \texttt{OnsagerSQG.HolderSemibound.const\_smul} & \texttt{Holder.lean} & \texttt{propext, Classical.choice, Quot.sound} \\
+19 & \texttt{OnsagerSQG.HolderSemibound.mono\_const} & \texttt{Holder.lean} & \texttt{propext, Classical.choice, Quot.sound} \\
+20 & \texttt{OnsagerSQG.IsHolder.add} & \texttt{Holder.lean} & \texttt{propext, Classical.choice, Quot.sound} \\
+21 & \texttt{OnsagerSQG.IsHolder.const\_smul} & \texttt{Holder.lean} & \texttt{propext, Classical.choice, Quot.sound} \\
+22 & \texttt{OnsagerSQG.HolderSemibound.mono\_exponent} & \texttt{Holder.lean} & \texttt{propext, Classical.choice, Quot.sound} \\
+23 & \texttt{OnsagerSQG.bounded\_of\_continuous\_periodic} & \texttt{Holder.lean} & \texttt{propext, Classical.choice, Quot.sound} \\
+24 & \texttt{OnsagerSQG.UniformSpatialHolder.mono\_exponent} & \texttt{Holder.lean} & \texttt{propext, Classical.choice, Quot.sound} \\
+25 & \texttt{OnsagerSQG.DissipativeHolderEulerExists.mono} & \texttt{OpenProblems.lean} & \texttt{propext, Classical.choice, Quot.sound} \\
+26 & \texttt{OnsagerSQG.onsagerEndpoint\_implies\_isettBDSV} & \texttt{OpenProblems.lean} & \texttt{propext, Classical.choice, Quot.sound} \\
+27 & \texttt{OnsagerSQG.eq\_of\_regularized\_increment\_bound} & \texttt{OpenProblems.lean} & \texttt{propext, Classical.choice, Quot.sound} \\
+28 & \texttt{OnsagerSQG.energyConserved\_of\_CET} & \texttt{OpenProblems.lean} & \texttt{propext, Classical.choice, Quot.sound} \\
+29 & \texttt{OnsagerSQG.not\_dissipativeHolderEulerExists\_of\_CET} & \texttt{OpenProblems.lean} & \texttt{propext, Classical.choice, Quot.sound} \\
+30 & \texttt{OnsagerSQG.SQGCasimirConservationAt.mono} & \texttt{OpenProblems.lean} & \texttt{propext, Classical.choice, Quot.sound} \\
+31 & \texttt{OnsagerSQG.sqgCasimirCritical\_implies\_above} & \texttt{OpenProblems.lean} & \texttt{propext, Classical.choice, Quot.sound} \\
+32 & \texttt{OnsagerSQG.casimirConserved\_of\_commutator} & \texttt{OpenProblems.lean} & \texttt{propext, Classical.choice, Quot.sound} \\
+33 & \texttt{OnsagerSQG.sqgCasimirConservationAt\_of\_commutator} & \texttt{OpenProblems.lean} & \texttt{propext, Classical.choice, Quot.sound} \\
+34 & \texttt{OnsagerSQG.fourierCoeffCube\_const\_mul} & \texttt{SQG.lean} & \texttt{propext, Classical.choice, Quot.sound} \\
+35 & \texttt{OnsagerSQG.IsRieszPerpVelocity.const\_smul} & \texttt{SQG.lean} & \texttt{propext, Classical.choice, Quot.sound} \\
+36 & \texttt{OnsagerSQG.trace\_tracelessPart} & \texttt{Stress.lean} & \texttt{propext, Classical.choice, Quot.sound} \\
+37 & \texttt{OnsagerSQG.tracelessPart\_isSymm} & \texttt{Stress.lean} & \texttt{propext, Classical.choice, Quot.sound} \\
+38 & \texttt{OnsagerSQG.tracelessPart\_add\_trace} & \texttt{Stress.lean} & \texttt{propext, Classical.choice, Quot.sound} \\
+39 & \texttt{OnsagerSQG.tracelessPart\_unique} & \texttt{Stress.lean} & \texttt{propext, Classical.choice, Quot.sound} \\
+40 & \texttt{OnsagerSQG.quadForm\_add} & \texttt{Stress.lean} & \texttt{propext, Classical.choice, Quot.sound} \\
+41 & \texttt{OnsagerSQG.quadForm\_smul} & \texttt{Stress.lean} & \texttt{propext, Classical.choice, Quot.sound} \\
+42 & \texttt{OnsagerSQG.quadForm\_sub} & \texttt{Stress.lean} & \texttt{propext, Classical.choice, Quot.sound} \\
+43 & \texttt{OnsagerSQG.quadForm\_one} & \texttt{Stress.lean} & \texttt{propext, Classical.choice, Quot.sound} \\
+44 & \texttt{OnsagerSQG.quadForm\_vecMulVec} & \texttt{Stress.lean} & \texttt{propext, Classical.choice, Quot.sound} \\
+45 & \texttt{OnsagerSQG.isPDQuad\_of\_nearIdentity} & \texttt{Stress.lean} & \texttt{propext, Classical.choice, Quot.sound} \\
+46 & \texttt{OnsagerSQG.isPSDQuad\_perpProj} & \texttt{Stress.lean} & \texttt{propext, Classical.choice, Quot.sound} \\
+47 & \texttt{OnsagerSQG.isPSDQuad\_sum\_perpProj} & \texttt{Stress.lean} & \texttt{propext, Classical.choice, Quot.sound} \\
+48 & \texttt{OnsagerSQG.volume\_cube} & \texttt{Torus.lean} & \texttt{propext, Classical.choice, Quot.sound} \\
+\bottomrule
+\end{longtable}
+\endgroup
+
+\section{Reproducibility}\label{sec:repro}
+With \lean{elan} and \lean{git} installed, the following commands rebuild and re-audit the development from a terminal:
+\begin{Verbatim}
+git clone https://github.com/BenFrohman/onsager-endpoint-sqg-lean.git
+cd onsager-endpoint-sqg-lean
+git checkout 46d3b403d1384863186bf746a418ce31a5c3b8f5
+lake exe cache get
+lake build
+lake env lean VerifyAxioms.lean
+lake env lean PrintAxioms.lean
+\end{Verbatim}
+\lean{VerifyAxioms.lean} reports \lean{[PASS] all targets: standard axioms only (48 theorems, 44 definitions/structures); open-problem guard passed}. The CI evidence can be inspected with the GitHub CLI:
+\begin{Verbatim}
+gh run view 49410556787 -R BenFrohman/onsager-endpoint-sqg-lean
+gh run download 49410556787 -R BenFrohman/onsager-endpoint-sqg-lean -n lean-verification-bundle-46d3b403d1384863186bf746a418ce31a5c3b8f5
+\end{Verbatim}
+The kernel replay can be repeated by building \lean{lean4checker} at tag \lean{v4.22.0} and running it on each module, as the workflow \lean{.github/workflows/ci.yml} does.
+
+\section{Limitations and modelling choices}\label{sec:limits}
+\begin{itemize}
+\item \textbf{Open problems.} (A) and (B) remain open; this work states them and neither proves nor refutes them.
+\item \textbf{Unproved inputs.} The Constantin--E--Titi estimate and its SQG analogue, mollifier convergence, the geometric lemma and the Isett/BDSV theorem are named hypotheses, not theorems of the build. Besov spaces and convex-integration constructions are not formalized.
+\item \textbf{Torus model.} $\mathbb{T}^d$ is represented by $\mathbb{Z}^d$-periodic functions on $\mathbb{R}^d$ with the sup norm on coordinates; H\"older seminorms are global on $\mathbb{R}^d$.
+\item \textbf{Time regularity.} (A) is stated in $C^0_tC^{1/3}_x$. Isett's solutions are H\"older jointly in $(t,x)$, which is stronger, so they fit the form of \lean{IsettBDSVTheorem}.
+\item \textbf{No initial data.} Weak solutions are distributional on $(0,T)$; no initial-data or admissibility condition is imposed.
+\item \textbf{SQG formulation.} $R^\perp$ is defined by its Fourier multiplier, and (B) is stated in uniform $C^{1/3}$, not in a Besov class.
+\end{itemize}
+
+\section*{Acknowledgements and AI disclosure}
+Grok AI assisted with scaffolding and collaboration on the Lean development and this manuscript. Grok is not an author or co-author; Benjamin Stanley Frohman is the sole author and is responsible for the content. The Lean source is released under the Apache-2.0 license.
+
+\begin{thebibliography}{99}
+\bibitem{BDSV2019} T.~Buckmaster, C.~De~Lellis, L.~Sz\'ekelyhidi~Jr., and V.~Vicol, Onsager's conjecture for admissible weak solutions, \emph{Comm. Pure Appl. Math.} \textbf{72} (2019), no.~2, 229--274. \doi{10.1002/cpa.21781}.
+\bibitem{BSV2019} T.~Buckmaster, S.~Shkoller, and V.~Vicol, Nonuniqueness of weak solutions to the SQG equation, \emph{Comm. Pure Appl. Math.} \textbf{72} (2019), no.~9, 1809--1874. \doi{10.1002/cpa.21851}.
+\bibitem{CET1994} P.~Constantin, W.~E, and E.~S.~Titi, Onsager's conjecture on the energy conservation for solutions of Euler's equation, \emph{Comm. Math. Phys.} \textbf{165} (1994), no.~1, 207--209. \doi{10.1007/BF02099744}.
+\bibitem{DLSz2009} C.~De~Lellis and L.~Sz\'ekelyhidi~Jr., The Euler equations as a differential inclusion, \emph{Ann. of Math. (2)} \textbf{170} (2009), no.~3, 1417--1436. \doi{10.4007/annals.2009.170.1417}.
+\bibitem{DLSz2013} C.~De~Lellis and L.~Sz\'ekelyhidi~Jr., Dissipative continuous Euler flows, \emph{Invent. Math.} \textbf{193} (2013), no.~2, 377--407. \doi{10.1007/s00222-012-0429-9}.
+\bibitem{GKN2026} V.~Giri, H.~Kwon, and M.~Novack, The $L^3$-based strong Onsager theorem, \emph{Ann. of Math. (2)} \textbf{204} (2026), no.~1, 265--421. \doi{10.4007/annals.2026.204.1.4}. arXiv:2305.18509.
+\bibitem{Isett2018} P.~Isett, A proof of Onsager's conjecture, \emph{Ann. of Math. (2)} \textbf{188} (2018), no.~3, 871--963. \doi{10.4007/annals.2018.188.3.4}.
+\bibitem{Lean4} L.~de~Moura and S.~Ullrich, The Lean~4 theorem prover and programming language, in \emph{Automated Deduction -- CADE 28}, Lecture Notes in Comput. Sci., Springer, 2021, 625--635. \href{https://doi.org/10.1007/978-3-030-79876-5_37}{doi:10.1007/978-3-030-79876-5\_37}.
+\bibitem{Mathlib2020} The mathlib Community, The Lean mathematical library, in \emph{Proceedings of the 9th ACM SIGPLAN International Conference on Certified Programs and Proofs (CPP 2020)}, ACM, 2020, 367--381. \doi{10.1145/3372885.3373824}.
+\bibitem{Onsager1949} L.~Onsager, Statistical hydrodynamics, \emph{Il Nuovo Cimento} \textbf{6} (1949), Suppl.~2, 279--287. \doi{10.1007/BF02780991}.
+\end{thebibliography}
+
+\appendix
+\section{All 48 certified theorem statements}\label{app:all}
+Statements are extracted mechanically from the source at commit \lean{46d3b40}, in the order of the CI axiom table, up to but not including the proof. Line numbers refer to the source file.
+\subsection*{\texttt{OnsagerSQG/Euler.lean}}
+\paragraph{1. \texttt{isWeakEuler\_iff\_eulerReynolds\_zero}} (line 56)
+\begin{Verbatim}
+/-- Weak Euler solutions are exactly the Euler–Reynolds solutions with zero Reynolds stress. -/
+theorem isWeakEuler_iff_eulerReynolds_zero {d : ℕ} {T : ℝ} {u : ℝ → Pt d → Pt d} :
+    IsWeakEuler d T u ↔ IsWeakEulerReynolds d T u (fun _ _ => 0)
+\end{Verbatim}
+
+\paragraph{2. \texttt{StressInGeometricRegion.isPDQuad}} (line 82)
+\begin{Verbatim}
+/-- If the stress stays in the region with `d r < 1`, then `ρ Id − R̊` is positive definite
+everywhere (so it is a legitimate "`∑ a_k² ξ_k ⊗ ξ_k`"-type target for the perturbation). -/
+theorem StressInGeometricRegion.isPDQuad {d : ℕ} {r : ℝ} {ρ : ℝ → ℝ}
+    {R : ℝ → Pt d → Matrix (Fin d) (Fin d) ℝ} (h : StressInGeometricRegion r ρ R)
+    (hr : (d : ℝ) * r < 1) (t : ℝ) (x : Pt d) :
+    IsPDQuad (ρ t • (1 : Matrix (Fin d) (Fin d) ℝ) - R t x)
+\end{Verbatim}
+
+\paragraph{3. \texttt{isPSDQuad\_of\_geometricLemma}} (line 109)
+\begin{Verbatim}
+/-- Conditional on the geometric lemma: every symmetric matrix in its region is positive
+semidefinite (each summand `γ_k² (Id − ξ_k ⊗ ξ_k / |ξ_k|²)` is). -/
+theorem isPSDQuad_of_geometricLemma {d : ℕ} {r₀ : ℝ} (hGL : GeometricLemma d r₀)
+    {R : Matrix (Fin d) (Fin d) ℝ} (hR : R.IsSymm) (hnear : NearIdentity r₀ R) :
+    IsPSDQuad R
+\end{Verbatim}
+
+\subsection*{\texttt{OnsagerSQG/Functionals.lean}}
+\paragraph{4. \texttt{sqNorm\_nonneg}} (line 39)
+\begin{Verbatim}
+theorem sqNorm_nonneg {d : ℕ} (v : Pt d) : 0 ≤ sqNorm v
+\end{Verbatim}
+
+\paragraph{5. \texttt{sqNorm\_smul}} (line 42)
+\begin{Verbatim}
+theorem sqNorm_smul {d : ℕ} (c : ℝ) (v : Pt d) : sqNorm (c • v) = c ^ 2 * sqNorm v
+\end{Verbatim}
+
+\paragraph{6. \texttt{kineticEnergy\_nonneg}} (line 45)
+\begin{Verbatim}
+theorem kineticEnergy_nonneg {d : ℕ} (u : ℝ → Pt d → Pt d) (t : ℝ) : 0 ≤ kineticEnergy u t
+\end{Verbatim}
+
+\paragraph{7. \texttt{kineticEnergy\_zero}} (line 48)
+\begin{Verbatim}
+theorem kineticEnergy_zero {d : ℕ} (t : ℝ) : kineticEnergy (fun _ _ => (0 : Pt d)) t = 0
+\end{Verbatim}
+
+\paragraph{8. \texttt{kineticEnergy\_smul}} (line 52)
+\begin{Verbatim}
+/-- Energy is quadratic: `E(c·u) = c² E(u)`. -/
+theorem kineticEnergy_smul {d : ℕ} (c : ℝ) (u : ℝ → Pt d → Pt d) (t : ℝ) :
+    kineticEnergy (fun s x => c • u s x) t = c ^ 2 * kineticEnergy u t
+\end{Verbatim}
+
+\paragraph{9. \texttt{EnergyConserved.smul}} (line 58)
+\begin{Verbatim}
+/-- Energy conservation is invariant under scaling the field. -/
+theorem EnergyConserved.smul {d : ℕ} {T : ℝ} {u : ℝ → Pt d → Pt d} (h : EnergyConserved T u)
+    (c : ℝ) : EnergyConserved T (fun s x => c • u s x)
+\end{Verbatim}
+
+\paragraph{10. \texttt{casimir\_const}} (line 64)
+\begin{Verbatim}
+/-- The Casimir of a constant `F ≡ c` is `c` (the torus has unit volume). -/
+theorem casimir_const {d : ℕ} (c : ℝ) (θ : ℝ → Pt d → ℝ) (t : ℝ) :
+    casimir (fun _ => c) θ t = c
+\end{Verbatim}
+
+\paragraph{11. \texttt{casimir\_const\_mul}} (line 68)
+\begin{Verbatim}
+theorem casimir_const_mul {d : ℕ} (c : ℝ) (F : ℝ → ℝ) (θ : ℝ → Pt d → ℝ) (t : ℝ) :
+    casimir (fun s => c * F s) θ t = c * casimir F θ t
+\end{Verbatim}
+
+\paragraph{12. \texttt{casimir\_add}} (line 72)
+\begin{Verbatim}
+theorem casimir_add {d : ℕ} {F G : ℝ → ℝ} {θ : ℝ → Pt d → ℝ} {t : ℝ}
+    (hF : IntegrableOn (fun x => F (θ t x)) (cube d))
+    (hG : IntegrableOn (fun x => G (θ t x)) (cube d)) :
+    casimir (fun s => F s + G s) θ t = casimir F θ t + casimir G θ t
+\end{Verbatim}
+
+\paragraph{13. \texttt{casimir\_mono}} (line 78)
+\begin{Verbatim}
+theorem casimir_mono {d : ℕ} {F G : ℝ → ℝ} {θ : ℝ → Pt d → ℝ} {t : ℝ}
+    (hF : IntegrableOn (fun x => F (θ t x)) (cube d))
+    (hG : IntegrableOn (fun x => G (θ t x)) (cube d)) (hFG : ∀ s, F s ≤ G s) :
+    casimir F θ t ≤ casimir G θ t
+\end{Verbatim}
+
+\paragraph{14. \texttt{CasimirConserved.add}} (line 86)
+\begin{Verbatim}
+/-- Conserved Casimirs form a vector space: closed under sums (given integrability on
+`[0,T]`) and scalar multiples. -/
+theorem CasimirConserved.add {d : ℕ} {F G : ℝ → ℝ} {T : ℝ} {θ : ℝ → Pt d → ℝ}
+    (hF : CasimirConserved F T θ) (hG : CasimirConserved G T θ)
+    (hFi : ∀ t ∈ Icc 0 T, IntegrableOn (fun x => F (θ t x)) (cube d))
+    (hGi : ∀ t ∈ Icc 0 T, IntegrableOn (fun x => G (θ t x)) (cube d)) :
+    CasimirConserved (fun s => F s + G s) T θ
+\end{Verbatim}
+
+\paragraph{15. \texttt{CasimirConserved.const\_mul}} (line 95)
+\begin{Verbatim}
+theorem CasimirConserved.const_mul {d : ℕ} {F : ℝ → ℝ} {T : ℝ} {θ : ℝ → Pt d → ℝ}
+    (hF : CasimirConserved F T θ) (c : ℝ) : CasimirConserved (fun s => c * F s) T θ
+\end{Verbatim}
+
+\subsection*{\texttt{OnsagerSQG/Holder.lean}}
+\paragraph{16. \texttt{holderSemibound\_const}} (line 38)
+\begin{Verbatim}
+theorem holderSemibound_const {X Y : Type*} [PseudoMetricSpace X] [PseudoMetricSpace Y]
+    (α : ℝ) (y₀ : Y) : HolderSemibound α 0 (fun _ : X => y₀)
+\end{Verbatim}
+
+\paragraph{17. \texttt{HolderSemibound.add}} (line 43)
+\begin{Verbatim}
+theorem HolderSemibound.add {X Y : Type*} [PseudoMetricSpace X] [SeminormedAddCommGroup Y]
+    {α C D : ℝ} {f g : X → Y} (hf : HolderSemibound α C f) (hg : HolderSemibound α D g) :
+    HolderSemibound α (C + D) (f + g)
+\end{Verbatim}
+
+\paragraph{18. \texttt{HolderSemibound.const\_smul}} (line 52)
+\begin{Verbatim}
+theorem HolderSemibound.const_smul {X Y : Type*} [PseudoMetricSpace X] [SeminormedAddCommGroup Y]
+    [NormedSpace ℝ Y] {α C : ℝ} {f : X → Y} (hf : HolderSemibound α C f) (c : ℝ) :
+    HolderSemibound α (‖c‖ * C) (c • f)
+\end{Verbatim}
+
+\paragraph{19. \texttt{HolderSemibound.mono\_const}} (line 60)
+\begin{Verbatim}
+theorem HolderSemibound.mono_const {X Y : Type*} [PseudoMetricSpace X] [PseudoMetricSpace Y]
+    {α C D : ℝ} {f : X → Y} (hf : HolderSemibound α C f) (hCD : C ≤ D) :
+    HolderSemibound α D f
+\end{Verbatim}
+
+\paragraph{20. \texttt{IsHolder.add}} (line 65)
+\begin{Verbatim}
+theorem IsHolder.add {X Y : Type*} [PseudoMetricSpace X] [SeminormedAddCommGroup Y]
+    {α : ℝ} {f g : X → Y} (hf : IsHolder α f) (hg : IsHolder α g) : IsHolder α (f + g)
+\end{Verbatim}
+
+\paragraph{21. \texttt{IsHolder.const\_smul}} (line 71)
+\begin{Verbatim}
+theorem IsHolder.const_smul {X Y : Type*} [PseudoMetricSpace X] [SeminormedAddCommGroup Y]
+    [NormedSpace ℝ Y] {α : ℝ} {f : X → Y} (hf : IsHolder α f) (c : ℝ) : IsHolder α (c • f)
+\end{Verbatim}
+
+\paragraph{22. \texttt{HolderSemibound.mono\_exponent}} (line 80)
+\begin{Verbatim}
+/-- Monotonicity of Hölder bounds in the exponent for bounded functions: if `0 ≤ β ≤ α`,
+`f` has `C^α` seminorm at most `C` and oscillation at most `M`, then `f` has `C^β`
+seminorm at most `max C M`. (Near the diagonal `d^α ≤ d^β`; far from it the oscillation
+bound wins since `d^β ≥ 1`.) -/
+theorem HolderSemibound.mono_exponent {X Y : Type*} [PseudoMetricSpace X] [PseudoMetricSpace Y]
+    {α β C M : ℝ} {f : X → Y} (hβ : 0 ≤ β) (hβα : β ≤ α) (hC : 0 ≤ C)
+    (hM : ∀ x y, dist (f x) (f y) ≤ M) (hf : HolderSemibound α C f) :
+    HolderSemibound β (max C M) f
+\end{Verbatim}
+
+\paragraph{23. \texttt{bounded\_of\_continuous\_periodic}} (line 103)
+\begin{Verbatim}
+/-- A space-time field that is jointly continuous and `ℤ^d`-periodic in space is uniformly
+bounded on `[0,T] × ℝ^d`. -/
+theorem bounded_of_continuous_periodic {d : ℕ} {Y : Type*} [SeminormedAddCommGroup Y]
+    (T : ℝ) (u : ℝ → Pt d → Y) (hc : Continuous (fun p : ℝ × Pt d => u p.1 p.2))
+    (hp : ∀ t, IsPeriodic (u t)) : ∃ B, 0 ≤ B ∧ ∀ t ∈ Icc 0 T, ∀ x, ‖u t x‖ ≤ B
+\end{Verbatim}
+
+\paragraph{24. \texttt{UniformSpatialHolder.mono\_exponent}} (line 124)
+\begin{Verbatim}
+/-- Monotonicity of `L^∞_t C^α_x` in the exponent for continuous periodic fields:
+`0 ≤ β ≤ α` and `u ∈ L^∞_t C^α_x` imply `u ∈ L^∞_t C^β_x` (the torus is bounded). -/
+theorem UniformSpatialHolder.mono_exponent {d : ℕ} {Y : Type*} [SeminormedAddCommGroup Y]
+    {α β T : ℝ} {u : ℝ → Pt d → Y} (hβ : 0 ≤ β) (hβα : β ≤ α)
+    (hc : Continuous (fun p : ℝ × Pt d => u p.1 p.2)) (hp : ∀ t, IsPeriodic (u t))
+    (hu : UniformSpatialHolder α T u) : UniformSpatialHolder β T u
+\end{Verbatim}
+
+\subsection*{\texttt{OnsagerSQG/OpenProblems.lean}}
+\paragraph{25. \texttt{DissipativeHolderEulerExists.mono}} (line 68)
+\begin{Verbatim}
+/-- Monotonicity: a dissipative solution in `C^α` is one in `C^β` for `0 ≤ β ≤ α`
+(continuous periodic fields are bounded, so Hölder classes on the torus decrease in `α`). -/
+theorem DissipativeHolderEulerExists.mono {α β : ℝ} (hβ : 0 ≤ β) (hβα : β ≤ α)
+    (h : DissipativeHolderEulerExists α) : DissipativeHolderEulerExists β
+\end{Verbatim}
+
+\paragraph{26. \texttt{onsagerEndpoint\_implies\_isettBDSV}} (line 75)
+\begin{Verbatim}
+/-- Consistency check: the open endpoint statement (A) would imply the known
+Isett / BDSV range. (This proves neither (A) nor the Isett–BDSV theorem.) -/
+theorem onsagerEndpoint_implies_isettBDSV : OnsagerEndpointHolder → IsettBDSVTheorem
+\end{Verbatim}
+
+\paragraph{27. \texttt{eq\_of\_regularized\_increment\_bound}} (line 100)
+\begin{Verbatim}
+/-- The limit argument behind Onsager's conjecture, positive direction: if a family of
+regularised quantities converges to `E` at `t₁, t₂` and its increments are `O(ℓ^p)` with
+`p > 0`, then `E(t₁) = E(t₂)`. -/
+theorem eq_of_regularized_increment_bound {E : ℝ → ℝ} {Eℓ : ℝ → ℝ → ℝ} {p C t₁ t₂ : ℝ}
+    (hp : 0 < p)
+    (h₁ : Tendsto (fun ℓ => Eℓ ℓ t₁) (𝓝[>] 0) (𝓝 (E t₁)))
+    (h₂ : Tendsto (fun ℓ => Eℓ ℓ t₂) (𝓝[>] 0) (𝓝 (E t₂)))
+    (hinc : ∀ ℓ, 0 < ℓ → ℓ ≤ 1 → |Eℓ ℓ t₂ - Eℓ ℓ t₁| ≤ C * ℓ ^ p) : E t₁ = E t₂
+\end{Verbatim}
+
+\paragraph{28. \texttt{energyConserved\_of\_CET}} (line 123)
+\begin{Verbatim}
+/-- Constantin–E–Titi, conditional form: assuming the commutator estimate and mollifier
+convergence (named hypotheses), every weak Euler solution on `𝕋³` in `C^0_t C^α_x` with
+`α > 1/3` conserves energy. At `α = 1/3` the exponent `3α − 1` vanishes and no conclusion
+follows, which is exactly why the endpoint (A) is open. -/
+theorem energyConserved_of_CET {α : ℝ} {ρ : Pt 3 → ℝ} (hCET : CETCommutatorEstimate α ρ)
+    (hconv : MollifiedEnergyConverges ρ) (hα : 1 / 3 < α) {T : ℝ} (hT : 0 < T)
+    {u : ℝ → Pt 3 → Pt 3} (hE : IsWeakEuler 3 T u)
+    (hc : Continuous (fun p : ℝ × Pt 3 => u p.1 p.2)) (hH : UniformSpatialHolder α T u) :
+    EnergyConserved T u
+\end{Verbatim}
+
+\paragraph{29. \texttt{not\_dissipativeHolderEulerExists\_of\_CET}} (line 138)
+\begin{Verbatim}
+/-- Conditional rigidity above the threshold: under the same named hypotheses there is no
+dissipative weak Euler solution in `C^0_t C^α_x` for `α > 1/3`. (Says nothing about
+`α = 1/3`.) -/
+theorem not_dissipativeHolderEulerExists_of_CET {α : ℝ} {ρ : Pt 3 → ℝ}
+    (hCET : CETCommutatorEstimate α ρ) (hconv : MollifiedEnergyConverges ρ) (hα : 1 / 3 < α) :
+    ¬ DissipativeHolderEulerExists α
+\end{Verbatim}
+
+\paragraph{30. \texttt{SQGCasimirConservationAt.mono}} (line 160)
+\begin{Verbatim}
+/-- Monotonicity: conservation at regularity `β` implies conservation at every `α ≥ β ≥ 0`. -/
+theorem SQGCasimirConservationAt.mono {α β : ℝ} (hβ : 0 ≤ β) (hβα : β ≤ α)
+    (h : SQGCasimirConservationAt β) : SQGCasimirConservationAt α
+\end{Verbatim}
+
+\paragraph{31. \texttt{sqgCasimirCritical\_implies\_above}} (line 168)
+\begin{Verbatim}
+/-- Consistency check: the open critical statement (B) would imply conservation for every
+`α ≥ 1/3`. (This proves neither.) -/
+theorem sqgCasimirCritical_implies_above (h : SQGCasimirCriticalConservation) {α : ℝ}
+    (hα : 1 / 3 ≤ α) : SQGCasimirConservationAt α
+\end{Verbatim}
+
+\paragraph{32. \texttt{casimirConserved\_of\_commutator}} (line 194)
+\begin{Verbatim}
+/-- CET-type conditional conservation for SQG: assuming the two named hypotheses, a
+continuous weak SQG solution in `L^∞_t C^α_x` with `α > 1/3` conserves `∫ F(θ)`.
+At `α = 1/3` no conclusion follows; that endpoint is problem (B). -/
+theorem casimirConserved_of_commutator {α : ℝ} {ρ : Pt 2 → ℝ} {F : ℝ → ℝ}
+    (hcomm : SQGCasimirCommutatorEstimate α ρ F) (hconv : MollifiedCasimirConverges ρ F)
+    (hα : 1 / 3 < α) {T : ℝ} (hT : 0 < T) {θ : ℝ → Pt 2 → ℝ} {u : ℝ → Pt 2 → Pt 2}
+    (hS : IsWeakSQG T θ u) (hc : Continuous (fun p : ℝ × Pt 2 => θ p.1 p.2))
+    (hH : UniformSpatialHolder α T θ) : CasimirConserved F T θ
+\end{Verbatim}
+
+\paragraph{33. \texttt{sqgCasimirConservationAt\_of\_commutator}} (line 209)
+\begin{Verbatim}
+/-- Conditional conservation for SQG above the threshold, for all smooth `F` at once:
+if the named hypotheses hold for every smooth `F` at some `α > 1/3`, then
+`SQGCasimirConservationAt α` holds. (Says nothing about `α = 1/3`.) -/
+theorem sqgCasimirConservationAt_of_commutator {α : ℝ} {ρ : Pt 2 → ℝ}
+    (hcomm : ∀ F : ℝ → ℝ, ContDiff ℝ (⊤ : ℕ∞) F → SQGCasimirCommutatorEstimate α ρ F)
+    (hconv : ∀ F : ℝ → ℝ, ContDiff ℝ (⊤ : ℕ∞) F → MollifiedCasimirConverges ρ F)
+    (hα : 1 / 3 < α) : SQGCasimirConservationAt α
+\end{Verbatim}
+
+\subsection*{\texttt{OnsagerSQG/SQG.lean}}
+\paragraph{34. \texttt{fourierCoeffCube\_const\_mul}} (line 55)
+\begin{Verbatim}
+/-- Fourier coefficients are linear: `(c f)^(k) = c f̂(k)`. -/
+theorem fourierCoeffCube_const_mul {d : ℕ} (c : ℝ) (f : Pt d → ℝ) (k : Fin d → ℤ) :
+    fourierCoeffCube (fun x => c * f x) k = (c : ℂ) * fourierCoeffCube f k
+\end{Verbatim}
+
+\paragraph{35. \texttt{IsRieszPerpVelocity.const\_smul}} (line 61)
+\begin{Verbatim}
+/-- The relation `u = R^⊥θ` is linear: `u = R^⊥θ` implies `c u = R^⊥(c θ)`. -/
+theorem IsRieszPerpVelocity.const_smul {θ : Pt 2 → ℝ} {u : Pt 2 → Pt 2}
+    (h : IsRieszPerpVelocity θ u) (c : ℝ) :
+    IsRieszPerpVelocity (fun x => c * θ x) (fun x => c • u x)
+\end{Verbatim}
+
+\subsection*{\texttt{OnsagerSQG/Stress.lean}}
+\paragraph{36. \texttt{trace\_tracelessPart}} (line 28)
+\begin{Verbatim}
+theorem trace_tracelessPart {d : ℕ} (hd : d ≠ 0) (R : Matrix (Fin d) (Fin d) ℝ) :
+    (tracelessPart R).trace = 0
+\end{Verbatim}
+
+\paragraph{37. \texttt{tracelessPart\_isSymm}} (line 34)
+\begin{Verbatim}
+theorem tracelessPart_isSymm {d : ℕ} {R : Matrix (Fin d) (Fin d) ℝ} (h : R.IsSymm) :
+    (tracelessPart R).IsSymm
+\end{Verbatim}
+
+\paragraph{38. \texttt{tracelessPart\_add\_trace}} (line 38)
+\begin{Verbatim}
+theorem tracelessPart_add_trace {d : ℕ} (R : Matrix (Fin d) (Fin d) ℝ) :
+    R = tracelessPart R + (R.trace / d) • (1 : Matrix (Fin d) (Fin d) ℝ)
+\end{Verbatim}
+
+\paragraph{39. \texttt{tracelessPart\_unique}} (line 43)
+\begin{Verbatim}
+/-- Uniqueness of the decomposition `R = A + c Id` with `A` traceless (for `d ≠ 0`). -/
+theorem tracelessPart_unique {d : ℕ} (hd : d ≠ 0) {R A : Matrix (Fin d) (Fin d) ℝ} {c : ℝ}
+    (hA : A.trace = 0) (h : R = A + c • (1 : Matrix (Fin d) (Fin d) ℝ)) :
+    A = tracelessPart R ∧ c = R.trace / d
+\end{Verbatim}
+
+\paragraph{40. \texttt{quadForm\_add}} (line 64)
+\begin{Verbatim}
+theorem quadForm_add {d : ℕ} (A B : Matrix (Fin d) (Fin d) ℝ) (x : Fin d → ℝ) :
+    quadForm (A + B) x = quadForm A x + quadForm B x
+\end{Verbatim}
+
+\paragraph{41. \texttt{quadForm\_smul}} (line 68)
+\begin{Verbatim}
+theorem quadForm_smul {d : ℕ} (c : ℝ) (A : Matrix (Fin d) (Fin d) ℝ) (x : Fin d → ℝ) :
+    quadForm (c • A) x = c * quadForm A x
+\end{Verbatim}
+
+\paragraph{42. \texttt{quadForm\_sub}} (line 74)
+\begin{Verbatim}
+theorem quadForm_sub {d : ℕ} (A B : Matrix (Fin d) (Fin d) ℝ) (x : Fin d → ℝ) :
+    quadForm (A - B) x = quadForm A x - quadForm B x
+\end{Verbatim}
+
+\paragraph{43. \texttt{quadForm\_one}} (line 78)
+\begin{Verbatim}
+theorem quadForm_one {d : ℕ} (x : Fin d → ℝ) :
+    quadForm (1 : Matrix (Fin d) (Fin d) ℝ) x = ∑ i, x i ^ 2
+\end{Verbatim}
+
+\paragraph{44. \texttt{quadForm\_vecMulVec}} (line 82)
+\begin{Verbatim}
+theorem quadForm_vecMulVec {d : ℕ} (v x : Fin d → ℝ) :
+    quadForm (vecMulVec v v) x = (∑ i, x i * v i) ^ 2
+\end{Verbatim}
+
+\paragraph{45. \texttt{isPDQuad\_of\_nearIdentity}} (line 95)
+\begin{Verbatim}
+/-- Every matrix in the region `|A − Id|_∞ ≤ r` with `d r < 1` is positive definite
+(a Gershgorin / Cauchy–Schwarz estimate). -/
+theorem isPDQuad_of_nearIdentity {d : ℕ} {r : ℝ} {A : Matrix (Fin d) (Fin d) ℝ}
+    (hA : NearIdentity r A) (hr : (d : ℝ) * r < 1) : IsPDQuad A
+\end{Verbatim}
+
+\paragraph{46. \texttt{isPSDQuad\_perpProj}} (line 149)
+\begin{Verbatim}
+/-- `Id − v ⊗ v / |v|²` is positive semidefinite (Cauchy–Schwarz). -/
+theorem isPSDQuad_perpProj {d : ℕ} (v : Fin d → ℝ) : IsPSDQuad (perpProj v)
+\end{Verbatim}
+
+\paragraph{47. \texttt{isPSDQuad\_sum\_perpProj}} (line 166)
+\begin{Verbatim}
+/-- Any nonnegative combination `∑_k c_k (Id − ξ_k ⊗ ξ_k / |ξ_k|²)` is positive
+semidefinite; in particular every decomposition produced by the geometric lemma,
+`R = ∑_k γ_k(R)² (Id − ξ_k ⊗ ξ_k / |ξ_k|²)`, is. -/
+theorem isPSDQuad_sum_perpProj {d N : ℕ} (c : Fin N → ℝ) (hc : ∀ k, 0 ≤ c k)
+    (ξ : Fin N → Fin d → ℝ) : IsPSDQuad (∑ k, c k • perpProj (ξ k))
+\end{Verbatim}
+
+\subsection*{\texttt{OnsagerSQG/Torus.lean}}
+\paragraph{48. \texttt{volume\_cube}} (line 39)
+\begin{Verbatim}
+/-- The fundamental cube has Lebesgue measure one (the torus has unit volume). -/
+theorem volume_cube (d : ℕ) : volume (cube d) = 1
+\end{Verbatim}
+
+
+
+\end{document}
