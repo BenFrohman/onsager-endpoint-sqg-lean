@@ -1,0 +1,134 @@
+{
+  "repo": "BenFrohman/onsager-endpoint-sqg-lean",
+  "ns": "OnsagerSQG",
+  "truthNs": "OnsagerSQGTruthGate",
+  "semantics": "TruthGate/Semantics.lean",
+  "paper": "paper/onsager-endpoint-sqg-preprint.tex",
+  "sourceGlobs": [
+    "OnsagerSQG/*.lean"
+  ],
+  "forbid": [
+    "formal_claim",
+    "OnsagerSQG\\b",
+    "DissipativeHolderEulerExists",
+    "OnsagerEndpointHolder",
+    "IsettBDSVTheorem",
+    "UniformSpatialHolder",
+    "HolderSemibound",
+    "EnergyConserved",
+    "\\bkineticEnergy\\b",
+    "\\bsqNorm\\b",
+    "CETCommutatorEstimate",
+    "MollifiedEnergyConverges",
+    "SQGCasimirConservationAt",
+    "SQGCasimirCriticalConservation",
+    "CasimirConserved",
+    "\\bcasimir\\b",
+    "SQGCasimirCommutatorEstimate",
+    "MollifiedCasimirConverges",
+    "IsPSDQuad",
+    "IsPDQuad",
+    "NearIdentity",
+    "\\bquadForm\\b",
+    "GeometricLemma",
+    "\\bperpProj\\b",
+    "intended_correspondence",
+    "_locked"
+  ],
+  "scope": "Ten statements: conditional (Constantin-E-Titi type) and consistency theorems with the open problems (A) and (B) never asserted, plus two unconditional statements. Helper lemmas are certified by CI but not locked.",
+  "open": {
+    "OnsagerEndpointHolder": "OPEN (problem A). Named Prop OnsagerSQG.OnsagerEndpointHolder (OpenProblems.lean); neither it nor its negation is asserted.",
+    "SQGCasimirCriticalConservation": "OPEN (problem B). Named Prop OnsagerSQG.SQGCasimirCriticalConservation (OpenProblems.lean); neither it nor its negation is asserted.",
+    "note": "The commutator estimates, the mollifier convergences, the De Lellis-Szekelyhidi geometric lemma and the Isett / Buckmaster-De Lellis-Szekelyhidi-Vicol theorem are NOT proved in this repository; they enter only as explicit hypotheses or named Props."
+  },
+  "entries": [
+    {
+      "id": "euler_mono",
+      "lean": "OnsagerSQG.DissipativeHolderEulerExists.mono",
+      "note": "Proved outright: a dissipative weak Euler solution in C^alpha is one in C^beta for 0 <= beta <= alpha. Existence is not asserted.",
+      "quotes": [
+        "Monotonicity: a dissipative solution in `C^α` is one in `C^β` for `0 ≤ β ≤ α`"
+      ]
+    },
+    {
+      "id": "endpoint_isett",
+      "lean": "OnsagerSQG.onsagerEndpoint_implies_isettBDSV",
+      "note": "Proved outright as a consistency implication only: problem (A) is OPEN and is NOT asserted; the Isett / BDSV theorem is NOT proved here.",
+      "quotes": [
+        "Consistency check: the open endpoint statement (A) would imply the known"
+      ]
+    },
+    {
+      "id": "cet_energy",
+      "lean": "OnsagerSQG.energyConserved_of_CET",
+      "note": "Proved conditionally: the commutator estimate and the mollifier convergence are explicit hypotheses (never proved here); nothing at alpha = 1/3.",
+      "quotes": [
+        "Constantin–E–Titi, conditional form: assuming the commutator estimate and mollifier"
+      ]
+    },
+    {
+      "id": "cet_rigidity",
+      "lean": "OnsagerSQG.not_dissipativeHolderEulerExists_of_CET",
+      "note": "Proved conditionally under the two named hypotheses; says nothing at alpha = 1/3.",
+      "quotes": [
+        "Conditional rigidity above the threshold: under the same named hypotheses there is no"
+      ]
+    },
+    {
+      "id": "sqg_mono",
+      "lean": "OnsagerSQG.SQGCasimirConservationAt.mono",
+      "note": "Proved outright: Casimir conservation at exponent beta implies it at every alpha >= beta >= 0. Conservation is not asserted.",
+      "quotes": [
+        "Monotonicity: conservation at regularity `β` implies conservation at every `α ≥ β ≥ 0`."
+      ]
+    },
+    {
+      "id": "sqg_critical_above",
+      "lean": "OnsagerSQG.sqgCasimirCritical_implies_above",
+      "note": "Proved outright as a consistency implication only: problem (B) is OPEN and is NOT asserted.",
+      "quotes": [
+        "Consistency check: the open critical statement (B) would imply conservation for every"
+      ]
+    },
+    {
+      "id": "sqg_cet",
+      "lean": "OnsagerSQG.casimirConserved_of_commutator",
+      "note": "Proved conditionally: the SQG commutator estimate and the Casimir convergence are explicit hypotheses (never proved here); nothing at alpha = 1/3.",
+      "quotes": [
+        "CET-type conditional conservation for SQG: assuming the two named hypotheses, a"
+      ]
+    },
+    {
+      "id": "sqg_all",
+      "lean": "OnsagerSQG.sqgCasimirConservationAt_of_commutator",
+      "note": "Proved conditionally for all smooth F at once under the named hypotheses; says nothing at alpha = 1/3.",
+      "quotes": [
+        "Conditional conservation for SQG above the threshold, for all smooth `F` at once:"
+      ]
+    },
+    {
+      "id": "holder_mono",
+      "lean": "OnsagerSQG.UniformSpatialHolder.mono_exponent",
+      "note": "Proved outright for continuous periodic fields: a uniform spatial alpha-Holder bound implies a beta-Holder bound for 0 <= beta <= alpha.",
+      "quotes": [
+        "Monotonicity of `L^∞_t C^α_x` in the exponent for continuous periodic fields:"
+      ]
+    },
+    {
+      "id": "pd_near_identity",
+      "lean": "OnsagerSQG.isPDQuad_of_nearIdentity",
+      "note": "Proved outright (Gershgorin / Cauchy-Schwarz estimate).",
+      "quotes": [
+        "Every matrix in the region `|A − Id|_∞ ≤ r` with `d r < 1` is positive definite"
+      ]
+    },
+    {
+      "id": "geometric_psd",
+      "lean": "OnsagerSQG.isPSDQuad_of_geometricLemma",
+      "note": "Proved conditionally: the De Lellis-Szekelyhidi geometric lemma is an explicit hypothesis (a literature lemma, NOT proved here).",
+      "quotes": [
+        "Conditional on the geometric lemma: every symmetric matrix in its region is positive"
+      ]
+    }
+  ]
+}

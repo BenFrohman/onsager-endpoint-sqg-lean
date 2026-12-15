@@ -1,0 +1,207 @@
+{
+  "schema": 3,
+  "repo": "BenFrohman/onsager-endpoint-sqg-lean",
+  "toolchain": "leanprover/lean4:v4.22.0",
+  "semantics": "TruthGate/Semantics.lean",
+  "truthNamespace": "OnsagerSQGTruthGate",
+  "generatedAtCommit": "dd8133e79eb01310e1293938da5dc1c31783dd0a",
+  "approval": {
+    "status": "APPROVED UNDER STANDING RULE OF 2026-12-15",
+    "approver": "Benjamin Stanley Frohman (ORCID 0009-0006-7068-3718)",
+    "rule": "Standing rule of 2026-12-15 (4:44 PM CT): no paper waits on a separate own-words approval; a paper_claim is recorded as approved once the paper is verified to match the repo's proven Lean statements.",
+    "verifiedAgainst": "dd8133e",
+    "note": "The kernel certifies only that the Lean development inhabits the locked, independently transcribed statements."
+  },
+  "standard_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "paper": {
+    "path": "paper/onsager-endpoint-sqg-preprint.tex",
+    "sha256": "25bfce9306fd373e4ff48ab476f1b7559f5b0e5686eca7f7a37cfc7cad6b78f6"
+  },
+  "scope": "Ten statements: conditional (Constantin-E-Titi type) and consistency theorems with the open problems (A) and (B) never asserted, plus two unconditional statements. Helper lemmas are certified by CI but not locked.",
+  "open": {
+    "OnsagerEndpointHolder": "OPEN (problem A). Named Prop OnsagerSQG.OnsagerEndpointHolder (OpenProblems.lean); neither it nor its negation is asserted.",
+    "SQGCasimirCriticalConservation": "OPEN (problem B). Named Prop OnsagerSQG.SQGCasimirCriticalConservation (OpenProblems.lean); neither it nor its negation is asserted.",
+    "note": "The commutator estimates, the mollifier convergences, the De Lellis-Szekelyhidi geometric lemma and the Isett / Buckmaster-De Lellis-Szekelyhidi-Vicol theorem are NOT proved in this repository; they enter only as explicit hypotheses or named Props."
+  },
+  "sourceGlobs": [
+    "OnsagerSQG/*.lean"
+  ],
+  "forbidInTranscription": [
+    "formal_claim",
+    "OnsagerSQG\\b",
+    "DissipativeHolderEulerExists",
+    "OnsagerEndpointHolder",
+    "IsettBDSVTheorem",
+    "UniformSpatialHolder",
+    "HolderSemibound",
+    "EnergyConserved",
+    "\\bkineticEnergy\\b",
+    "\\bsqNorm\\b",
+    "CETCommutatorEstimate",
+    "MollifiedEnergyConverges",
+    "SQGCasimirConservationAt",
+    "SQGCasimirCriticalConservation",
+    "CasimirConserved",
+    "\\bcasimir\\b",
+    "SQGCasimirCommutatorEstimate",
+    "MollifiedCasimirConverges",
+    "IsPSDQuad",
+    "IsPDQuad",
+    "NearIdentity",
+    "\\bquadForm\\b",
+    "GeometricLemma",
+    "\\bperpProj\\b",
+    "intended_correspondence",
+    "_locked"
+  ],
+  "transcriptionRegionSha256": "df42d02e5bd3465f9542708dd11764ad61d2e3cee5074fc80d22d24d53d33da6",
+  "entries": [
+    {
+      "id": "euler_mono",
+      "leanTheorem": "OnsagerSQG.DissipativeHolderEulerExists.mono",
+      "publicTheorem": "OnsagerSQGTruthGate.euler_mono_locked",
+      "status": "Proved outright: a dissipative weak Euler solution in C^alpha is one in C^beta for 0 <= beta <= alpha. Existence is not asserted.",
+      "quotes": [
+        "Monotonicity: a dissipative solution in `C^α` is one in `C^β` for `0 ≤ β ≤ α`"
+      ],
+      "paperClaimSha256": "ddd6021ccb834680e775ef38d69dba065ffaf79e2de54cc22f9864a4d1af19d9",
+      "formalClaimSha256": "147473564e06d963701146db73179a1839d461ec7cf5f2534df73bce54ca483d",
+      "correspondenceSha256": "4edd5b05ccf1ccae44063cfbc8755439a0a784c2ba9af6a6ad22c8dab153f12a",
+      "publicTheoremSha256": "e54278c4d08883ed04762c9c56080ce210f9a8a3419aa5ab9e97ad0defb89850"
+    },
+    {
+      "id": "endpoint_isett",
+      "leanTheorem": "OnsagerSQG.onsagerEndpoint_implies_isettBDSV",
+      "publicTheorem": "OnsagerSQGTruthGate.endpoint_isett_locked",
+      "status": "Proved outright as a consistency implication only: problem (A) is OPEN and is NOT asserted; the Isett / BDSV theorem is NOT proved here.",
+      "quotes": [
+        "Consistency check: the open endpoint statement (A) would imply the known"
+      ],
+      "paperClaimSha256": "090405bda862cd1f664d03748949cab71262510da00a6087c1f21b7f9a51b836",
+      "formalClaimSha256": "48ee8b9d888026f84db3a7164969dabb0a492f9dc9d15a0ee283822645aa3a99",
+      "correspondenceSha256": "faed2926f0210b0dc015f6e5c2e7dc541029547ef0d935e549204a2b30a99945",
+      "publicTheoremSha256": "b6ac9a46e507da9189539685242f15230b560b8e2341d02a93a899441bc6c0ba"
+    },
+    {
+      "id": "cet_energy",
+      "leanTheorem": "OnsagerSQG.energyConserved_of_CET",
+      "publicTheorem": "OnsagerSQGTruthGate.cet_energy_locked",
+      "status": "Proved conditionally: the commutator estimate and the mollifier convergence are explicit hypotheses (never proved here); nothing at alpha = 1/3.",
+      "quotes": [
+        "Constantin–E–Titi, conditional form: assuming the commutator estimate and mollifier"
+      ],
+      "paperClaimSha256": "f157837b6528a2a31ce44d96bde34b08ccaffc11d7d178def62e3b65f319cb1d",
+      "formalClaimSha256": "6d9ba0c129a16f0c184793799c40a9564092fa910dcf3f9e981ee7a525d8a174",
+      "correspondenceSha256": "bcf9bfdee0c8f8a34a5dfd830f41d46e424c22aee4a0593e127c0982f2d509b0",
+      "publicTheoremSha256": "9202eae0dd3bf453caec01069ec01d2ada50784a5e221e6347949a83f19fe08a"
+    },
+    {
+      "id": "cet_rigidity",
+      "leanTheorem": "OnsagerSQG.not_dissipativeHolderEulerExists_of_CET",
+      "publicTheorem": "OnsagerSQGTruthGate.cet_rigidity_locked",
+      "status": "Proved conditionally under the two named hypotheses; says nothing at alpha = 1/3.",
+      "quotes": [
+        "Conditional rigidity above the threshold: under the same named hypotheses there is no"
+      ],
+      "paperClaimSha256": "e056f0e3c7e79724ce85d2d92af2cd578f7f7bcf0987b42aab45abb4783f2592",
+      "formalClaimSha256": "7020ce905f899ec580509ae65f177aa0ecc841a927395ed4af184e76f46c99ad",
+      "correspondenceSha256": "3697f67b5597bd480285780113f5d23c3244832fa4b3a02fabe2f9fd33a40036",
+      "publicTheoremSha256": "e77bf2c65334326f029fe12e00b6834d87d1e8b93673f81f93ce666abf9f9f18"
+    },
+    {
+      "id": "sqg_mono",
+      "leanTheorem": "OnsagerSQG.SQGCasimirConservationAt.mono",
+      "publicTheorem": "OnsagerSQGTruthGate.sqg_mono_locked",
+      "status": "Proved outright: Casimir conservation at exponent beta implies it at every alpha >= beta >= 0. Conservation is not asserted.",
+      "quotes": [
+        "Monotonicity: conservation at regularity `β` implies conservation at every `α ≥ β ≥ 0`."
+      ],
+      "paperClaimSha256": "eeca4a421caa8db7d548d030c000c3b8c862f976f84f57ddad30d21e83ecda76",
+      "formalClaimSha256": "20d8c9043fe198a3445977cb729d045a548d1a73214448747cef1e630c8ff6ef",
+      "correspondenceSha256": "836a4d2c30f6851d4a26283f39f090354d7e9476ef12f06639eb9d5bcf311773",
+      "publicTheoremSha256": "8f73a65ee1666c9b58ea158a74117e3aa95c04f8f3a48ba0faa9ebb00c8abd4f"
+    },
+    {
+      "id": "sqg_critical_above",
+      "leanTheorem": "OnsagerSQG.sqgCasimirCritical_implies_above",
+      "publicTheorem": "OnsagerSQGTruthGate.sqg_critical_above_locked",
+      "status": "Proved outright as a consistency implication only: problem (B) is OPEN and is NOT asserted.",
+      "quotes": [
+        "Consistency check: the open critical statement (B) would imply conservation for every"
+      ],
+      "paperClaimSha256": "673765be558246a01aa4110114a1656ef291b27c9659d22b6e84ed2fa7b43cca",
+      "formalClaimSha256": "36cf5089a4e45bb08ee19a8f48e0229441e94725f7c75936e98cde80fc1d23f6",
+      "correspondenceSha256": "336dc71f180e8136f2779dc01e1ce1b2962a81fef4caf154555834d1baa58859",
+      "publicTheoremSha256": "41113440ca108179f9a931c9df41c47f958d108b6d15161191f7ba7a15bad4de"
+    },
+    {
+      "id": "sqg_cet",
+      "leanTheorem": "OnsagerSQG.casimirConserved_of_commutator",
+      "publicTheorem": "OnsagerSQGTruthGate.sqg_cet_locked",
+      "status": "Proved conditionally: the SQG commutator estimate and the Casimir convergence are explicit hypotheses (never proved here); nothing at alpha = 1/3.",
+      "quotes": [
+        "CET-type conditional conservation for SQG: assuming the two named hypotheses, a"
+      ],
+      "paperClaimSha256": "62c894fc172d91996718e114b430eecbccc8d33d6341a5e4aed84afe2f0105bc",
+      "formalClaimSha256": "9a6de22edb5ad25501be16105542f63edff3f0eff084646289b21b112078ef6d",
+      "correspondenceSha256": "f33886c933b834572104d10fc87eaa7ec4cb4497028c7eaec668ff996d34cf36",
+      "publicTheoremSha256": "bb728b37988076917419e9a4f1ba3729998afd75de4810a70ceee56743065601"
+    },
+    {
+      "id": "sqg_all",
+      "leanTheorem": "OnsagerSQG.sqgCasimirConservationAt_of_commutator",
+      "publicTheorem": "OnsagerSQGTruthGate.sqg_all_locked",
+      "status": "Proved conditionally for all smooth F at once under the named hypotheses; says nothing at alpha = 1/3.",
+      "quotes": [
+        "Conditional conservation for SQG above the threshold, for all smooth `F` at once:"
+      ],
+      "paperClaimSha256": "5dd626ac0fa60a5ca3ca6795436e3411fa504a7894b4df022c3461bb54909ca6",
+      "formalClaimSha256": "a074200e5487dc7f541d5f61035a827983dac6a91db8c76b4e1e130041874480",
+      "correspondenceSha256": "32c3614634069516b215467a0dda9e5042aa857c8193d7b0556889ee23d7c94b",
+      "publicTheoremSha256": "98814a03240184daad6c48867810a1875d62d16f20e4cb96f20dabbf243499e0"
+    },
+    {
+      "id": "holder_mono",
+      "leanTheorem": "OnsagerSQG.UniformSpatialHolder.mono_exponent",
+      "publicTheorem": "OnsagerSQGTruthGate.holder_mono_locked",
+      "status": "Proved outright for continuous periodic fields: a uniform spatial alpha-Holder bound implies a beta-Holder bound for 0 <= beta <= alpha.",
+      "quotes": [
+        "Monotonicity of `L^∞_t C^α_x` in the exponent for continuous periodic fields:"
+      ],
+      "paperClaimSha256": "4f33c88812d2e304f6b66f37a92d68470a4af65c8df969c12740342a90c92cd1",
+      "formalClaimSha256": "0f627046526aa33721db64aa153071c90986b75f59d41c638b90021326d29aa1",
+      "correspondenceSha256": "b7dd26a076478093b2dbc78ede59ada59eec7ea155d4cc951ea958efb86abc4e",
+      "publicTheoremSha256": "235e2e79c8581e90d6dedc4d6c3f2e8b72db7a5b672a367dba2cc1781288fc57"
+    },
+    {
+      "id": "pd_near_identity",
+      "leanTheorem": "OnsagerSQG.isPDQuad_of_nearIdentity",
+      "publicTheorem": "OnsagerSQGTruthGate.pd_near_identity_locked",
+      "status": "Proved outright (Gershgorin / Cauchy-Schwarz estimate).",
+      "quotes": [
+        "Every matrix in the region `|A − Id|_∞ ≤ r` with `d r < 1` is positive definite"
+      ],
+      "paperClaimSha256": "56a28a88f1cebe9a1f9700c5c759d67e610b0ad64a88c1d3d1ff6c9c374127a4",
+      "formalClaimSha256": "d59dcfb3892ff01fb57d6e5ac6fdc0812de77080da13bc13f0ae773fa900785e",
+      "correspondenceSha256": "e7a4f94c6dbb95317d46388f571c8ab353b9fc10489bf53c205f97fc0db0b751",
+      "publicTheoremSha256": "df5a6b5c5f8bd9a783bb82c6fd52641b38a2e4599d751a3b7be6a039dfe6e52b"
+    },
+    {
+      "id": "geometric_psd",
+      "leanTheorem": "OnsagerSQG.isPSDQuad_of_geometricLemma",
+      "publicTheorem": "OnsagerSQGTruthGate.geometric_psd_locked",
+      "status": "Proved conditionally: the De Lellis-Szekelyhidi geometric lemma is an explicit hypothesis (a literature lemma, NOT proved here).",
+      "quotes": [
+        "Conditional on the geometric lemma: every symmetric matrix in its region is positive"
+      ],
+      "paperClaimSha256": "a8dfc72976214a9d7623fd4daf9b02fe9de68be1065c5882e1cc6196986e9d38",
+      "formalClaimSha256": "ba073f8c6775719ece7e8c041d382158bae93cbcdb47d04f2efbd90134ec5353",
+      "correspondenceSha256": "5cdf0e629c7c7c5b45baa061d594806f05f1c3611899bf0db3c82a0dee6ffed5",
+      "publicTheoremSha256": "8287a7eb659602a2ddca5ee0f7ee130bf9f07147a574d014eccdb8ca79685f8e"
+    }
+  ]
+}
