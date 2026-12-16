@@ -7,7 +7,7 @@
 [![sorry](https://img.shields.io/badge/sorry-0-brightgreen)](scripts/check-banned.sh)
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 [![ORCID](https://img.shields.io/badge/ORCID-0009--0006--7068--3718-a6ce39)](https://orcid.org/0009-0006-7068-3718)
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25222649.svg)](https://doi.org/10.5281/zenodo.25222649)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25262048.svg)](https://doi.org/10.5281/zenodo.25262048)
 [![Concept DOI](https://img.shields.io/badge/concept%20DOI-10.5281%2Fzenodo.25222648-blue.svg)](https://doi.org/10.5281/zenodo.25222648)
 [![Paper: CC BY 4.0](https://img.shields.io/badge/paper-CC%20BY%204.0-lightgrey.svg)](https://creativecommons.org/licenses/by/4.0/)
 
@@ -168,7 +168,7 @@ lake exe cache get && lake build && lake env lean VerifyAxioms.lean && lake env 
 ## Preprint and Zenodo DOI
 
 Preprint: Benjamin Stanley Frohman, *The Onsager Endpoint and Critical SQG Casimir Conservation: A Kernel-Certified Lean 4 Framework with Both Problems Stated Open*,
-Zenodo DOI [10.5281/zenodo.25222649](https://doi.org/10.5281/zenodo.25222649). **Published on Zenodo: [record 25222649](https://zenodo.org/records/25222649), version DOI [10.5281/zenodo.25222649](https://doi.org/10.5281/zenodo.25222649) (2026-12-15, built from commit `dde5dcc`); concept DOI [10.5281/zenodo.25222648](https://doi.org/10.5281/zenodo.25222648).**
+Zenodo DOI [10.5281/zenodo.25262048](https://doi.org/10.5281/zenodo.25262048). **Published on Zenodo: [record 25262048](https://zenodo.org/records/25262048), version 1.0.1, version DOI [10.5281/zenodo.25262048](https://doi.org/10.5281/zenodo.25262048) (2026-12-15); concept DOI [10.5281/zenodo.25222648](https://doi.org/10.5281/zenodo.25222648).** The previous version, v1.0, is [record 25222649](https://zenodo.org/records/25222649) (DOI [10.5281/zenodo.25222649](https://doi.org/10.5281/zenodo.25222649), built from commit `dde5dcc`).
 
 The preprint describes the verified build at commit `46d3b40`
 (`46d3b403d1384863186bf746a418ce31a5c3b8f5`), certified by CI run [49410556787](https://github.com/BenFrohman/onsager-endpoint-sqg-lean/actions/runs/49410556787)

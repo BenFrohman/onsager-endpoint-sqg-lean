@@ -20,7 +20,8 @@ Prepared with AI assistance from Grok. Benjamin Stanley Frohman is the sole auth
 If you use this work, please cite it (see CITATION.cff) together with the exact commit.
 
 Preprint: The Onsager Endpoint and Critical SQG Casimir Conservation: A Kernel-Certified Lean 4 Framework with Both Problems Stated Open
-Version DOI: https://doi.org/10.5281/zenodo.25222649 (Zenodo record 25222649, published 2026-12-15)
+Version DOI: https://doi.org/10.5281/zenodo.25262048 (version 1.0.1, Zenodo record 25262048, published 2026-12-15)
+Previous version (v1.0): https://doi.org/10.5281/zenodo.25222649 (Zenodo record 25222649)
 Concept DOI (all versions): https://doi.org/10.5281/zenodo.25222648
 Preprint describes the verified build at commit 46d3b40 (46d3b403d1384863186bf746a418ce31a5c3b8f5).
 Paper license: Creative Commons Attribution 4.0 International (CC BY 4.0).
