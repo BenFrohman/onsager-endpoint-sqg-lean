@@ -7,7 +7,8 @@
 [![sorry](https://img.shields.io/badge/sorry-0-brightgreen)](scripts/check-banned.sh)
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 [![ORCID](https://img.shields.io/badge/ORCID-0009--0006--7068--3718-a6ce39)](https://orcid.org/0009-0006-7068-3718)
-[![DOI (reserved)](https://img.shields.io/badge/DOI%20(reserved)-10.5281%2Fzenodo.25222649-blue.svg)](https://doi.org/10.5281/zenodo.25222649)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25222649.svg)](https://doi.org/10.5281/zenodo.25222649)
+[![Concept DOI](https://img.shields.io/badge/concept%20DOI-10.5281%2Fzenodo.25222648-blue.svg)](https://doi.org/10.5281/zenodo.25222648)
 [![Paper: CC BY 4.0](https://img.shields.io/badge/paper-CC%20BY%204.0-lightgrey.svg)](https://creativecommons.org/licenses/by/4.0/)
 
 A Lean 4 formalization **scaffold** for two **OPEN** problems in incompressible fluid dynamics,
@@ -142,7 +143,7 @@ are open.
   they enter only as named `Prop` hypotheses. Besov spaces and convex-integration constructions
   are not formalized.
 * A preprint now accompanies this repository (see [Preprint and Zenodo DOI](#preprint-and-zenodo-doi));
-  its reserved DOI record is forthcoming. A per-theorem Truth Gate lock exists: 11 entries, each an
+  it is published on Zenodo. A per-theorem Truth Gate lock exists: 11 entries, each an
   independent transcription of a paper statement with a proved correspondence, in
   `TruthGate/Semantics.lean` and `truth-gate.lock.json`, checked in CI by
   `.github/workflows/truth-gate.yml` (see [Truth Gate](#truth-gate)).
@@ -167,8 +168,7 @@ lake exe cache get && lake build && lake env lean VerifyAxioms.lean && lake env 
 ## Preprint and Zenodo DOI
 
 Preprint: Benjamin Stanley Frohman, *The Onsager Endpoint and Critical SQG Casimir Conservation: A Kernel-Certified Lean 4 Framework with Both Problems Stated Open*,
-Zenodo DOI [10.5281/zenodo.25222649](https://doi.org/10.5281/zenodo.25222649). **The DOI is reserved and the record is forthcoming; it is not yet
-published.**
+Zenodo DOI [10.5281/zenodo.25222649](https://doi.org/10.5281/zenodo.25222649). **Published on Zenodo: [record 25222649](https://zenodo.org/records/25222649), version DOI [10.5281/zenodo.25222649](https://doi.org/10.5281/zenodo.25222649) (2026-12-15, built from commit `dde5dcc`); concept DOI [10.5281/zenodo.25222648](https://doi.org/10.5281/zenodo.25222648).**
 
 The preprint describes the verified build at commit `46d3b40`
 (`46d3b403d1384863186bf746a418ce31a5c3b8f5`), certified by CI run [49410556787](https://github.com/BenFrohman/onsager-endpoint-sqg-lean/actions/runs/49410556787)
