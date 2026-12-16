@@ -10,7 +10,7 @@ authors:
 repository-code: "https://github.com/BenFrohman/onsager-endpoint-sqg-lean"
 url: "https://github.com/BenFrohman/onsager-endpoint-sqg-lean"
 license: Apache-2.0
-version: "0.1.0"
+version: "1.0.1"
 date-released: "2026-12-15"
 keywords:
   - Lean 4

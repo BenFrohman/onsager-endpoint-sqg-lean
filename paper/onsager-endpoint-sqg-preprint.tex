@@ -37,7 +37,7 @@ A Kernel-Certified Lean~4 Framework with Both Problems Stated Open}
 
 \begin{abstract}
 We present a Lean~4 formalization, built on Mathlib, of the analytic setting around two open problems in incompressible fluid dynamics: (A)~the \emph{Onsager endpoint in H\"older space}, i.e.\ whether a weak solution of the three-dimensional incompressible Euler equations on the torus $\mathbb{T}^3$ that is continuous in time with a uniform spatial $C^{1/3}$ bound can fail to conserve kinetic energy; and (B)~\emph{critical Casimir conservation for the surface quasi-geostrophic (SQG) equation}, i.e.\ whether every continuous weak SQG solution on $\mathbb{T}^2$ with a uniform spatial $C^{1/3}$ bound conserves $\int F(\theta)\,dx$ for every smooth $F$. \textbf{Both problems remain open. Neither problem, nor its negation, is proved or asserted anywhere in this work or in the accompanying build.} Each is stated as a Lean proposition (a definition), and an automated guard fails the build if any theorem has type (A), $\neg$(A), (B), $\neg$(B) or \lean{True}.
-What the build does prove, with zero \lean{sorry} and only the standard axioms \lean{propext}, \lean{Classical.choice} and \lean{Quot.sound}, is a set of 48 kernel-checked theorems. They cover H\"older seminorm algebra and monotonicity in the exponent on the torus; properties of the energy and Casimir functionals; the linear algebra of the Reynolds stress used in convex integration (traceless decomposition, positive definiteness of every matrix within entrywise distance $r$ of the identity when $d\,r<1$, and positive semidefiniteness of every geometric-lemma decomposition); the equivalence between weak Euler solutions and Euler--Reynolds solutions with zero stress; and linearity of the Fourier-multiplier definition of $R^\perp$. They also include Constantin--E--Titi-type \emph{conditional} conservation theorems for Euler energy and for SQG Casimirs at every exponent $\alpha>1/3$, each taking its analytic inputs as explicit, named, unproved hypotheses. At $\alpha=1/3$ the decisive exponent $3\alpha-1$ vanishes and none of these theorems concludes anything, which is exactly where (A) and (B) are open. The development is pinned to Lean v4.22.0 and Mathlib v4.22.0 (commit \lean{79e94a0}) at repository commit \lean{46d3b40}, with a green continuous-integration run, a CI-generated axiom table, and a \lean{lean4checker} kernel replay of all 8 modules.
+What the build does prove, with zero \lean{sorry} and only the standard axioms \lean{propext}, \lean{Classical.choice} and \lean{Quot.sound}, is a set of 48 kernel-checked theorems. They cover H\"older seminorm algebra and monotonicity in the exponent on the torus; properties of the energy and Casimir functionals; the linear algebra of the Reynolds stress used in convex integration (traceless decomposition, positive definiteness of every matrix within entrywise distance $r$ of the identity when $d\,r<1$, and positive semidefiniteness of every geometric-lemma decomposition); the equivalence between weak Euler solutions and Euler--Reynolds solutions with zero stress; and linearity of the Fourier-multiplier definition of $R^\perp$. They also include Constantin--E--Titi-type \emph{conditional} conservation theorems for Euler energy and for SQG Casimirs at every exponent $\alpha>1/3$, each taking its analytic inputs as explicit, named, unproved hypotheses. At $\alpha=1/3$ the decisive exponent $3\alpha-1$ vanishes and none of these theorems concludes anything, which is exactly where (A) and (B) are open. The development is pinned to Lean v4.22.0 and Mathlib v4.22.0 (commit \lean{79e94a0}) at repository commit \lean{13e7dcf}, with a green continuous-integration run, a CI-generated axiom table, and a \lean{lean4checker} kernel replay of all \lean{9} modules.
 \end{abstract}
 
 \section{Introduction}
@@ -65,7 +65,7 @@ The framework fixes, in machine-checked form, exactly what (A) and (B) say, exac
 
 \section{The formal setting}\label{sec:setting}
 
-All declarations live in the Lean namespace \lean{OnsagerSQG}. Lean code below is quoted verbatim from the source files at commit \nolinkurl{46d3b403d1384863186bf746a418ce31a5c3b8f5}; for theorems we quote the statement up to, but not including, the proof (\lean{:=}).
+All declarations live in the Lean namespace \lean{OnsagerSQG}. Lean code below is quoted verbatim from the source files at commit \nolinkurl{13e7dcf7a402766b304a066a58afc7755b23273f}; for theorems we quote the statement up to, but not including, the proof (\lean{:=}).
 
 \subsection{Torus, H\"older classes and functionals}
 Points of $\mathbb{R}^d$ are coordinate functions \lean{Fin d → ℝ} with Mathlib's sup norm. The torus $\mathbb{T}^d=\mathbb{R}^d/\mathbb{Z}^d$ is modelled by $\mathbb{Z}^d$-periodic functions on $\mathbb{R}^d$, integrated over the fundamental cube $[0,1)^d$, which has Lebesgue measure one (\lean{volume\_cube}).
@@ -517,22 +517,22 @@ theorem sqgCasimirCritical_implies_above (h : SQGCasimirCriticalConservation) {�
 
 \paragraph{Pinned environment.} Toolchain \lean{leanprover/lean4:v4.22.0}; Mathlib tag \lean{v4.22.0}, commit \nolinkurl{79e94a093aff4a60fb1b1f92d9681e407124c2ca}; \lean{lake-manifest.json} is committed (SHA-256 \nolinkurl{e7c77926283619bdc1cc20b7875fa5497060f608f38b85045e3f6c1b019a61b9}).
 
-\paragraph{Continuous integration.} The CI workflow runs on every push and pull request to \lean{main}. The run certifying this paper is GitHub Actions run \lean{49410556787} (push to \lean{main}, head commit \nolinkurl{46d3b403d1384863186bf746a418ce31a5c3b8f5}, conclusion \emph{success}). Its artifact \lean{16816623739}, named \nolinkurl{lean-verification-bundle-46d3b403d1384863186bf746a418ce31a5c3b8f5}, contains the build log, \lean{axiom-table.md}, \lean{kernel-certificate.txt} and the remaining logs. The run:
+\paragraph{Continuous integration.} The CI workflow runs on every push and pull request to \lean{main}. The run certifying this paper is GitHub Actions run \lean{49682689910} (push to \lean{main}, head commit \nolinkurl{13e7dcf7a402766b304a066a58afc7755b23273f}, conclusion \emph{success}). Its artifact \lean{16946098022}, named \nolinkurl{lean-verification-bundle-13e7dcf7a402766b304a066a58afc7755b23273f}, contains the build log, \lean{axiom-table.md}, \lean{kernel-certificate.txt} and the remaining logs. The Truth Gate run \lean{49682689869} and the paper PDF run \lean{49682690037} ran on the same commit. The Lean CI run:
 \begin{itemize}
 \item builds the library with \lean{lake build}, with warnings failing the job;
-\item scans all 10 \lean{.lean} files for \lean{sorry}, \lean{admit}, \lean{native\_decide}, \lean{sorryAx} and \lean{axiom} declarations (none found);
+\item scans all \lean{12} \lean{.lean} files for \lean{sorry}, \lean{admit}, \lean{native\_decide}, \lean{sorryAx} and \lean{axiom} declarations (none found);
 \item runs \lean{VerifyAxioms.lean}, which checks that every theorem and definition depends only on \lean{propext}, \lean{Classical.choice} and \lean{Quot.sound}, and applies the \emph{open-problem guard}: the build fails if any theorem's type is \lean{OnsagerEndpointHolder}, \lean{¬ OnsagerEndpointHolder}, \nolinkurl{SQGCasimirCriticalConservation}, \lean{¬ SQGCasimirCriticalConservation} or \lean{True};
 \item runs \lean{\#print axioms} on all 48 theorems and cross-checks the result against \lean{VerifyAxioms} and the sources;
-\item replays all 8 modules (\lean{OnsagerSQG} and its seven submodules) through the Lean kernel with \lean{lean4checker} at tag \lean{v4.22.0}.
+\item replays all \lean{9} modules through the Lean kernel with \lean{lean4checker} at tag \lean{v4.22.0}.
 \end{itemize}
 
-\paragraph{Earlier certified commit.} The commit \nolinkurl{810e090cefae7fc3d7a7de0e15c6240b77d8285f} (GitHub Actions run \lean{49375745269}, artifact \lean{16801093550}) passed the same workflow. It differs from the commit cited above only in \lean{README.md} (pull request~\#2); every \lean{.lean} file, \lean{lakefile.toml}, \lean{lake-manifest.json} and \lean{lean-toolchain} is byte-identical, and the two runs produce identical axiom tables. Both bundles are deposited with this record.
+\paragraph{Earlier certified commits.} The commits \nolinkurl{46d3b403d1384863186bf746a418ce31a5c3b8f5} (GitHub Actions run \lean{49410556787}, artifact \lean{16816623739}) and \nolinkurl{810e090cefae7fc3d7a7de0e15c6240b77d8285f} (run \lean{49375745269}, artifact \lean{16801093550}) passed the same workflow; they differ from each other only in \lean{README.md} (pull request~\#2). Between them and the commit cited above, no theorem source file of the \lean{OnsagerSQG} library changed: the later commits add the Truth Gate (\lean{TruthGate/Semantics.lean}, \lean{scripts/TruthGateAudit.lean} and lock scripts) and the paper, and update \lean{README.md}, \lean{CITATION.cff}, \lean{NOTICE} and \lean{lakefile.toml}.
 
-\paragraph{Axiom table.} Table~\ref{tab:axioms} reproduces the theorem section of \lean{axiom-table.md} from artifact \lean{16816623739}. The table was generated by CI and is transcribed here mechanically, not retyped (SHA-256 of the file: \nolinkurl{c197fedd113eea5dbb8e091b55d89c90ae9e8a4661651d2830a2f8d9b10583ce}). The same file lists the 44 definitions and structures, all on the same three axioms. The artifact's \lean{kernel-certificate.txt} has SHA-256 \nolinkurl{5edca66af95f6f88790ba40fd9ac6a7077a72cda816bbc51573e5405b4a3651a}.
+\paragraph{Axiom table.} Table~\ref{tab:axioms} reproduces the theorem section of \lean{axiom-table.md} from artifact \lean{16946098022}. The table was generated by CI and is transcribed here mechanically, not retyped (SHA-256 of the file: \nolinkurl{c197fedd113eea5dbb8e091b55d89c90ae9e8a4661651d2830a2f8d9b10583ce}). The same file lists the 44 definitions and structures, all on the same three axioms. The artifact's \lean{kernel-certificate.txt} has SHA-256 \nolinkurl{1f590dc2d9b52e67e0f9724138c8fe05e7e904aba81c37a42fe22c82706d5f8b}.
 
 \begingroup\scriptsize
 \begin{longtable}{@{}r l l l@{}}
-\caption{CI-generated \lean{\#print axioms} table: run \lean{49410556787}, artifact \lean{16816623739}.}\label{tab:axioms}\\
+\caption{CI-generated \lean{\#print axioms} table: run \lean{49682689910}, artifact \lean{16946098022}.}\label{tab:axioms}\\
 \toprule
 \# & Theorem & File & \texttt{\#print axioms} \\
 \midrule
@@ -598,7 +598,7 @@ With \lean{elan} and \lean{git} installed, the following commands rebuild and re
 \begin{Verbatim}
 git clone https://github.com/BenFrohman/onsager-endpoint-sqg-lean.git
 cd onsager-endpoint-sqg-lean
-git checkout 46d3b403d1384863186bf746a418ce31a5c3b8f5
+git checkout 13e7dcf7a402766b304a066a58afc7755b23273f
 lake exe cache get
 lake build
 lake env lean VerifyAxioms.lean
@@ -606,8 +606,8 @@ lake env lean PrintAxioms.lean
 \end{Verbatim}
 \lean{VerifyAxioms.lean} reports \lean{[PASS] all targets: standard axioms only (48 theorems, 44 definitions/structures); open-problem guard passed}. The CI evidence can be inspected with the GitHub CLI:
 \begin{Verbatim}
-gh run view 49410556787 -R BenFrohman/onsager-endpoint-sqg-lean
-gh run download 49410556787 -R BenFrohman/onsager-endpoint-sqg-lean -n lean-verification-bundle-46d3b403d1384863186bf746a418ce31a5c3b8f5
+gh run view 49682689910 -R BenFrohman/onsager-endpoint-sqg-lean
+gh run download 49682689910 -R BenFrohman/onsager-endpoint-sqg-lean -n lean-verification-bundle-13e7dcf7a402766b304a066a58afc7755b23273f
 \end{Verbatim}
 The kernel replay can be repeated by building \lean{lean4checker} at tag \lean{v4.22.0} and running it on each module, as the workflow \lean{.github/workflows/ci.yml} does.
 
@@ -639,7 +639,7 @@ Grok AI assisted with scaffolding and collaboration on the Lean development and 
 
 \appendix
 \section{All 48 certified theorem statements}\label{app:all}
-Statements are extracted mechanically from the source at commit \lean{46d3b40}, in the order of the CI axiom table, up to but not including the proof. Line numbers refer to the source file.
+Statements are extracted mechanically from the source at commit \lean{13e7dcf}, in the order of the CI axiom table, up to but not including the proof. Line numbers refer to the source file.
 \subsection*{\texttt{OnsagerSQG/Euler.lean}}
 \paragraph{1. \texttt{isWeakEuler\_iff\_eulerReynolds\_zero}} (line 56)
 \begin{Verbatim}
