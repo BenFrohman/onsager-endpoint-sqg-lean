@@ -43,21 +43,21 @@ open MeasureTheory Set Filter Topology Matrix OnsagerSQG
 
 /-- Monotonicity of dissipative Holder Euler solutions in the exponent; no existence claim.
 @paper: paper/onsager-endpoint-sqg-preprint.tex
-@sha256: 97d0a6a91a738a45d829f943eb511bdbf2d809f030c64ff04df154b8c51a3df3
+@sha256: a85e6581f18766c69520d59a4148cb44f716f165b8895afb6df7dc5576e2f06f
 @quote: "Monotonicity: a dissipative solution in `C^α` is one in `C^β` for `0 ≤ β ≤ α`" -/
 def paper_claim_euler_mono : Prop :=
   ∀ α β : ℝ, 0 ≤ β → β ≤ α → (∃ T : ℝ, 0 < T ∧ ∃ u : ℝ → Pt 3 → Pt 3, IsWeakEuler 3 T u ∧ Continuous (fun p : ℝ × Pt 3 => u p.1 p.2) ∧ (∃ C : ℝ, 0 ≤ C ∧ ∀ t ∈ Icc 0 T, ∀ x y : Pt 3, dist (u t x) (u t y) ≤ C * dist x y ^ (α)) ∧ ¬ (∀ t₁ ∈ Icc 0 T, ∀ t₂ ∈ Icc 0 T, (1 / 2) * ∫ x in cube 3, ∑ i, u t₁ x i ^ 2 = (1 / 2) * ∫ x in cube 3, ∑ i, u t₂ x i ^ 2)) → (∃ T : ℝ, 0 < T ∧ ∃ u : ℝ → Pt 3 → Pt 3, IsWeakEuler 3 T u ∧ Continuous (fun p : ℝ × Pt 3 => u p.1 p.2) ∧ (∃ C : ℝ, 0 ≤ C ∧ ∀ t ∈ Icc 0 T, ∀ x y : Pt 3, dist (u t x) (u t y) ≤ C * dist x y ^ (β)) ∧ ¬ (∀ t₁ ∈ Icc 0 T, ∀ t₂ ∈ Icc 0 T, (1 / 2) * ∫ x in cube 3, ∑ i, u t₁ x i ^ 2 = (1 / 2) * ∫ x in cube 3, ∑ i, u t₂ x i ^ 2))
 
 /-- Consistency only: if (A) holds then the Isett/BDSV-form statement holds. Neither is asserted.
 @paper: paper/onsager-endpoint-sqg-preprint.tex
-@sha256: 97d0a6a91a738a45d829f943eb511bdbf2d809f030c64ff04df154b8c51a3df3
+@sha256: a85e6581f18766c69520d59a4148cb44f716f165b8895afb6df7dc5576e2f06f
 @quote: "Consistency check: the open endpoint statement (A) would imply the known" -/
 def paper_claim_endpoint_isett : Prop :=
   (∃ T : ℝ, 0 < T ∧ ∃ u : ℝ → Pt 3 → Pt 3, IsWeakEuler 3 T u ∧ Continuous (fun p : ℝ × Pt 3 => u p.1 p.2) ∧ (∃ C : ℝ, 0 ≤ C ∧ ∀ t ∈ Icc 0 T, ∀ x y : Pt 3, dist (u t x) (u t y) ≤ C * dist x y ^ ((1 : ℝ) / 3)) ∧ ¬ (∀ t₁ ∈ Icc 0 T, ∀ t₂ ∈ Icc 0 T, (1 / 2) * ∫ x in cube 3, ∑ i, u t₁ x i ^ 2 = (1 / 2) * ∫ x in cube 3, ∑ i, u t₂ x i ^ 2)) → ∀ β : ℝ, 0 < β → β < 1 / 3 → (∃ T : ℝ, 0 < T ∧ ∃ u : ℝ → Pt 3 → Pt 3, IsWeakEuler 3 T u ∧ Continuous (fun p : ℝ × Pt 3 => u p.1 p.2) ∧ (∃ C : ℝ, 0 ≤ C ∧ ∀ t ∈ Icc 0 T, ∀ x y : Pt 3, dist (u t x) (u t y) ≤ C * dist x y ^ (β)) ∧ ¬ (∀ t₁ ∈ Icc 0 T, ∀ t₂ ∈ Icc 0 T, (1 / 2) * ∫ x in cube 3, ∑ i, u t₁ x i ^ 2 = (1 / 2) * ∫ x in cube 3, ∑ i, u t₂ x i ^ 2))
 
 /-- Constantin-E-Titi, conditional form: above 1/3, under the two named hypotheses, energy is conserved.
 @paper: paper/onsager-endpoint-sqg-preprint.tex
-@sha256: 97d0a6a91a738a45d829f943eb511bdbf2d809f030c64ff04df154b8c51a3df3
+@sha256: a85e6581f18766c69520d59a4148cb44f716f165b8895afb6df7dc5576e2f06f
 @quote: "Constantin–E–Titi, conditional form: assuming the commutator estimate and mollifier" -/
 def paper_claim_cet_energy : Prop :=
   ∀ (α : ℝ) (ρ : Pt 3 → ℝ),
@@ -71,7 +71,7 @@ def paper_claim_cet_energy : Prop :=
 
 /-- Conditional rigidity above 1/3: under the two named hypotheses, no dissipative solution exists.
 @paper: paper/onsager-endpoint-sqg-preprint.tex
-@sha256: 97d0a6a91a738a45d829f943eb511bdbf2d809f030c64ff04df154b8c51a3df3
+@sha256: a85e6581f18766c69520d59a4148cb44f716f165b8895afb6df7dc5576e2f06f
 @quote: "Conditional rigidity above the threshold: under the same named hypotheses there is no" -/
 def paper_claim_cet_rigidity : Prop :=
   ∀ (α : ℝ) (ρ : Pt 3 → ℝ),
@@ -83,7 +83,7 @@ def paper_claim_cet_rigidity : Prop :=
 
 /-- Monotonicity of SQG Casimir conservation in the exponent; no conservation claim.
 @paper: paper/onsager-endpoint-sqg-preprint.tex
-@sha256: 97d0a6a91a738a45d829f943eb511bdbf2d809f030c64ff04df154b8c51a3df3
+@sha256: a85e6581f18766c69520d59a4148cb44f716f165b8895afb6df7dc5576e2f06f
 @quote: "Monotonicity: conservation at regularity `β` implies conservation at every `α ≥ β ≥ 0`." -/
 def paper_claim_sqg_mono : Prop :=
   ∀ α β : ℝ, 0 ≤ β → β ≤ α → (∀ T : ℝ, 0 < T → ∀ (θ : ℝ → Pt 2 → ℝ) (u : ℝ → Pt 2 → Pt 2), IsWeakSQG T θ u → Continuous (fun p : ℝ × Pt 2 => θ p.1 p.2) → (∃ C : ℝ, 0 ≤ C ∧ ∀ t ∈ Icc 0 T, ∀ x y : Pt 2, dist (θ t x) (θ t y) ≤ C * dist x y ^ (β)) →
@@ -92,7 +92,7 @@ def paper_claim_sqg_mono : Prop :=
 
 /-- Consistency only: if (B) holds then Casimir conservation holds at every exponent at least 1/3.
 @paper: paper/onsager-endpoint-sqg-preprint.tex
-@sha256: 97d0a6a91a738a45d829f943eb511bdbf2d809f030c64ff04df154b8c51a3df3
+@sha256: a85e6581f18766c69520d59a4148cb44f716f165b8895afb6df7dc5576e2f06f
 @quote: "Consistency check: the open critical statement (B) would imply conservation for every" -/
 def paper_claim_sqg_critical_above : Prop :=
   (∀ T : ℝ, 0 < T → ∀ (θ : ℝ → Pt 2 → ℝ) (u : ℝ → Pt 2 → Pt 2), IsWeakSQG T θ u → Continuous (fun p : ℝ × Pt 2 => θ p.1 p.2) → (∃ C : ℝ, 0 ≤ C ∧ ∀ t ∈ Icc 0 T, ∀ x y : Pt 2, dist (θ t x) (θ t y) ≤ C * dist x y ^ ((1 : ℝ) / 3)) →
@@ -101,7 +101,7 @@ def paper_claim_sqg_critical_above : Prop :=
 
 /-- CET-type conditional conservation for SQG above 1/3 under the two named hypotheses.
 @paper: paper/onsager-endpoint-sqg-preprint.tex
-@sha256: 97d0a6a91a738a45d829f943eb511bdbf2d809f030c64ff04df154b8c51a3df3
+@sha256: a85e6581f18766c69520d59a4148cb44f716f165b8895afb6df7dc5576e2f06f
 @quote: "CET-type conditional conservation for SQG: assuming the two named hypotheses, a" -/
 def paper_claim_sqg_cet : Prop :=
   ∀ (α : ℝ) (ρ : Pt 2 → ℝ) (F : ℝ → ℝ),
@@ -115,7 +115,7 @@ def paper_claim_sqg_cet : Prop :=
 
 /-- Conditional SQG Casimir conservation above 1/3 for every smooth F.
 @paper: paper/onsager-endpoint-sqg-preprint.tex
-@sha256: 97d0a6a91a738a45d829f943eb511bdbf2d809f030c64ff04df154b8c51a3df3
+@sha256: a85e6581f18766c69520d59a4148cb44f716f165b8895afb6df7dc5576e2f06f
 @quote: "Conditional conservation for SQG above the threshold, for all smooth `F` at once:" -/
 def paper_claim_sqg_all : Prop :=
   ∀ (α : ℝ) (ρ : Pt 2 → ℝ),
@@ -128,7 +128,7 @@ def paper_claim_sqg_all : Prop :=
 
 /-- Monotonicity of the uniform-in-time spatial Holder bound in the exponent (continuous periodic fields).
 @paper: paper/onsager-endpoint-sqg-preprint.tex
-@sha256: 97d0a6a91a738a45d829f943eb511bdbf2d809f030c64ff04df154b8c51a3df3
+@sha256: a85e6581f18766c69520d59a4148cb44f716f165b8895afb6df7dc5576e2f06f
 @quote: "Monotonicity of `L^∞_t C^α_x` in the exponent for continuous periodic fields:" -/
 def paper_claim_holder_mono : Prop :=
   ∀ (d : ℕ) (Y : Type) [SeminormedAddCommGroup Y] (α β T : ℝ) (u : ℝ → Pt d → Y), 0 ≤ β → β ≤ α → Continuous (fun p : ℝ × Pt d => u p.1 p.2) → (∀ t, IsPeriodic (u t)) →
@@ -136,7 +136,7 @@ def paper_claim_holder_mono : Prop :=
 
 /-- Every matrix with all entries within r of the identity, with d r < 1, is positive definite.
 @paper: paper/onsager-endpoint-sqg-preprint.tex
-@sha256: 97d0a6a91a738a45d829f943eb511bdbf2d809f030c64ff04df154b8c51a3df3
+@sha256: a85e6581f18766c69520d59a4148cb44f716f165b8895afb6df7dc5576e2f06f
 @quote: "Every matrix in the region `|A − Id|_∞ ≤ r` with `d r < 1` is positive definite" -/
 def paper_claim_pd_near_identity : Prop :=
   ∀ (d : ℕ) (r : ℝ) (A : Matrix (Fin d) (Fin d) ℝ),
@@ -145,7 +145,7 @@ def paper_claim_pd_near_identity : Prop :=
 
 /-- Conditional on the geometric lemma: every symmetric matrix in its region is positive semidefinite.
 @paper: paper/onsager-endpoint-sqg-preprint.tex
-@sha256: 97d0a6a91a738a45d829f943eb511bdbf2d809f030c64ff04df154b8c51a3df3
+@sha256: a85e6581f18766c69520d59a4148cb44f716f165b8895afb6df7dc5576e2f06f
 @quote: "Conditional on the geometric lemma: every symmetric matrix in its region is positive" -/
 def paper_claim_geometric_psd : Prop :=
   ∀ (d : ℕ) (r₀ : ℝ),
