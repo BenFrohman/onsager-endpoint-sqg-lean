@@ -69,6 +69,7 @@ jobs:
       - name: Kernel replay (lean4checker tag matching the pinned toolchain)
         run: |
           set -o pipefail
+          lake build TruthGate
           {
             echo "lean --version: $(lean --version)"
             echo "lean-toolchain: $(cat lean-toolchain)"
@@ -84,7 +85,7 @@ jobs:
               (cd /tmp/lean4checker && echo "lean4checker commit: $(git rev-parse HEAD)" && lake build lean4checker)
               CHECKER=/tmp/lean4checker/.lake/build/bin/lean4checker
             fi
-            mods="OnsagerSQG.Torus OnsagerSQG.Holder OnsagerSQG.Functionals OnsagerSQG.Stress OnsagerSQG.Euler OnsagerSQG.SQG OnsagerSQG.OpenProblems OnsagerSQG"
+            mods="OnsagerSQG.Torus OnsagerSQG.Holder OnsagerSQG.Functionals OnsagerSQG.Stress OnsagerSQG.Euler OnsagerSQG.SQG OnsagerSQG.OpenProblems OnsagerSQG TruthGate.Semantics"
             n=0
             for m in $mods; do
               lake env "$CHECKER" "$m"
