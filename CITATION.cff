@@ -33,8 +33,11 @@ abstract: >-
   named hypotheses. All theorems are kernel-checked with the standard axioms only and no sorry.
 identifiers:
   - type: doi
+    value: "10.5281/zenodo.25262048"
+    description: "Version DOI of the current version 1.0.1 (Zenodo record 25262048, 2026-12-15)"
+  - type: doi
     value: "10.5281/zenodo.25222649"
-    description: "Version DOI of the published preprint (Zenodo record 25222649, 2026-12-15); it describes the verified build at commit 46d3b40 (46d3b403d1384863186bf746a418ce31a5c3b8f5)"
+    description: "Version DOI of the previous version v1.0 (Zenodo record 25222649, 2026-12-15)"
   - type: doi
     value: "10.5281/zenodo.25222648"
     description: "Concept DOI (all versions)"
@@ -47,6 +50,6 @@ preferred-citation:
       orcid: "https://orcid.org/0009-0006-7068-3718"
       affiliation: "Independent Researcher, Texas, United States"
   year: 2026
-  doi: "10.5281/zenodo.25222649"
-  url: "https://doi.org/10.5281/zenodo.25222649"
-  notes: "Preprint, published on Zenodo (record 25222649, 2026-12-15); concept DOI 10.5281/zenodo.25222648. It cites the verified build at commit 46d3b40 (46d3b403d1384863186bf746a418ce31a5c3b8f5). Paper licensed under CC BY 4.0."
+  doi: "10.5281/zenodo.25262048"
+  url: "https://doi.org/10.5281/zenodo.25262048"
+  notes: "Preprint, version 1.0.1, published on Zenodo (record 25262048, 2026-12-15); concept DOI 10.5281/zenodo.25222648; previous version v1.0 is record 25222649. It cites the verified build at commit 46d3b40 (46d3b403d1384863186bf746a418ce31a5c3b8f5). Paper licensed under CC BY 4.0."
