@@ -11,10 +11,10 @@
 [![Concept DOI](https://img.shields.io/badge/concept%20DOI-10.5281%2Fzenodo.25222648-blue.svg)](https://doi.org/10.5281/zenodo.25222648)
 [![Paper: CC BY 4.0](https://img.shields.io/badge/paper-CC%20BY%204.0-lightgrey.svg)](https://creativecommons.org/licenses/by/4.0/)
 
-A Lean 4 formalization **scaffold** for two **OPEN** problems in incompressible fluid dynamics,
+A Lean 4 formalization scaffold for two open problems in incompressible fluid dynamics,
 by Benjamin Stanley Frohman (Independent Researcher, Texas, United States).
 
-## Status: both problems remain OPEN
+## Scope and formalized statements
 
 * **(A) Onsager endpoint in Hölder space.** Does a dissipative (energy non-conserving) weak
   solution of the incompressible Euler equations on the torus `𝕋³` exist in `C^{1/3}` exactly?
